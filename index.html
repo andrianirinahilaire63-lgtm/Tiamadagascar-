@@ -19,7 +19,7 @@ nav button{background:#fff;color:#333;font-size:12px;padding:9px 2px}nav button.
 .badge{background:#fff3cd;padding:4px 9px;border-radius:20px;font-size:13px}
 </style></head><body>
 <header><div class="logo">❤️ TiaMadagascar</div><div id="who"></div></header>
-<div class="wrap" id="app"><div class="card" style="text-align:center"><div style="font-size:60px">❤️</div><h2>Bienvenue sur TiaMadagascar</h2><p>Chargement… attends quelques secondes.</p><button onclick="location.reload()">🔄 Réessayer</button></div></div>
+<div class="wrap" id="app"><div class="card" style="text-align:center"><div style="font-size:70px">❤️</div><h1 style="color:#d90429">TiaMadagascar</h1><p>Rencontres sérieuses à Madagascar</p><input id="email" type="text" placeholder="📱 Numéro téléphone (03x...) ou e-mail"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="connexion()">Se connecter</button><button class="ghost" onclick="inscription()">Créer mon compte</button><p class="small" id="err">⏳ Chargement… écris ton numéro, attends quelques secondes.</p></div></div>
 <nav id="nav" class="hide">
 <button data-v="decouvrir">🔥<br>Découvrir</button><button data-v="matchs">💘<br>Matchs</button>
 <button data-v="messages">💬<br>Messages <span id="badgeMsg" class="pastille hide">0</span></button><button data-v="vip">👑<br>VIP</button><button data-v="profil">👤<br>Profil</button>
@@ -28,14 +28,14 @@ nav button{background:#fff;color:#333;font-size:12px;padding:9px 2px}nav button.
 let sb; function demarrer(){ sb = supabase.createClient("https://adysrwjntkdlxtggagej.supabase.co","sb_publishable_rg4_wMbUow56ACGJ-3uasA_oF0YfJ3I"); init(); }
 let user=null, me=null, profils=[], idx=0, vue="decouvrir", op="MVola", forfait={j:2,m:1000}, matchSel=null;
 const app=document.getElementById("app");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estVip=()=>me&&me.vip_until&&new Date(me.vip_until)>new Date();
-const estFondateur=()=>{const n=((me?.full_name||"")+" "+(me?.username||"")).toLowerCase();return n.includes("hilaire")&&n.includes("andrianirina")};
+const estFondateur=()=>{const n=(((me&&me.full_name)||"")+" "+((me&&me.username)||"")).toLowerCase();return n.includes("hilaire")&&n.includes("andrianirina")};
 
 async function init(){
   try{
   const res=await Promise.race([sb.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(1),12000))]);
-  user=res.data.session?.user||null;
+  user=(res.data.session&&res.data.session.user)||null;
   if(!user) return ecranConnexion();
   await chargerMoi();
   if(!me) return ecranCreationProfil();
@@ -109,7 +109,7 @@ async function ecranCreationProfil(p){
   ${me?'<button class="ghost" onclick="deconnexion()">Se déconnecter</button>':""}</div>`;
 }
 async function sauverProfil(){
-  let photo_url=me?.photo_url||null;
+  let photo_url=(me&&me.photo_url)||null;
   const fichiers=[...document.getElementById("photo").files].slice(0,10);
   for(let i=0;i<fichiers.length;i++){
     const f=fichiers[i]; err("Envoi photo "+(i+1)+" / "+fichiers.length+"…");
@@ -123,7 +123,7 @@ async function sauverProfil(){
   const age=parseInt(val("age"));
   if(!val("full_name")||!age||age<18) return err("Mets ton nom et ton âge (18+).");
   const row={id:user.id,full_name:val("full_name"),username:val("username")||val("full_name"),
-    age,gender:val("gender"),ville:val("ville"),city:val("ville"),bio:val("bio"),photo_url,latitude:window._lat||me?.latitude||null,longitude:window._lng||me?.longitude||null};
+    age,gender:val("gender"),ville:val("ville"),city:val("ville"),bio:val("bio"),photo_url,latitude:window._lat||(me&&me.latitude)||null,longitude:window._lng||(me&&me.longitude)||null};
   const {error}=await sb.from("profiles").upsert(row);
   if(error) return err(error.message);
   await chargerMoi(); vue="decouvrir"; init();
@@ -181,7 +181,7 @@ async function ecranDecouvrir(){
   profils.forEach(p=>{p._photos=(toutes||[]).filter(ph=>ph.user_id==p.id).sort((a,b)=>(b.is_primary-a.is_primary)).map(ph=>sb.storage.from("profile-photos").getPublicUrl(ph.storage_path).data.publicUrl);
     if(!p._photos.length&&p.photo_url)p._photos=[p.photo_url]; p._ph=0;});
   profils.forEach(p=>p._km=distanceKm(me.latitude,me.longitude,p.latitude,p.longitude));
-  profils.sort((a,b)=>(a._km??99999)-(b._km??99999));
+  profils.sort((a,b)=>(a._km==null?99999:a._km)-(b._km==null?99999:b._km));
   idx=0; montrerProfil();
 }
 function montrerProfil(){
@@ -305,7 +305,7 @@ async function envoyerPreuve(){
 }
 async function historique(){
   const {data}=await sb.from("paiements").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
-  const el=document.getElementById("historique"); if(!el||!data?.length)return;
+  const el=document.getElementById("historique"); if(!el||!(data&&data.length))return;
   el.innerHTML="<h3>Mes paiements</h3>"+data.map(p=>`<div class="card">${esc(p.operateur)} · ${p.montant} Ar · ${p.forfait_jours} jours<br>
   Réf : <b>${esc(p.reference)}</b> — ${p.statut=="valide"?"✅ Validé":p.statut=="refuse"?"❌ Refusé":"⏳ En attente"}</div>`).join("");
 }
