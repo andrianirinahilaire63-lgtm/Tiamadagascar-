@@ -66,6 +66,7 @@ function identifiant(){
   return "tel"+v+"@tiamadagascar.vercel.app";
 }
 async function inscription(){
+  if(!sb)return err("Attends encore quelques secondes, ça charge, puis réappuie.");
   const email=identifiant(),password=val("pass");
   const {data,error}=await sb.auth.signUp({email,password});
   if(error) return err(error.message);
@@ -77,6 +78,7 @@ async function inscription(){
   ecranCreationProfil();
 }
 async function connexion(){
+  if(!sb)return err("Attends encore quelques secondes, ça charge, puis réappuie.");
   const {data,error}=await sb.auth.signInWithPassword({email:identifiant(),password:val("pass")});
   if(error) return err("Numéro/e-mail ou mot de passe incorrect.");
   user=data.user; init();
@@ -334,10 +336,13 @@ let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventD
 const b=document.createElement("button");b.textContent="📲 Installer l'application TiaMadagascar";
 b.style.cssText="position:fixed;bottom:86px;left:12px;right:12px;z-index:99";
 b.onclick=async()=>{b.remove();installEvt.prompt();};document.body.appendChild(b);});</script><script>
-(function(){let essais=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"],i=0;
-function charger(){if(window.supabase)return demarrer();
- if(i>=essais.length){document.getElementById("app").innerHTML='<div class="card" style="text-align:center"><h2>❤️ TiaMadagascar</h2><p>Internet trop lent pour charger.</p><button onclick="location.reload()">🔄 Réessayer</button><p class="small">Ouvre le lien dans Chrome.</p></div>';return;}
- const sc=document.createElement("script");sc.src=essais[i++];sc.onload=()=>window.supabase?demarrer():charger();sc.onerror=charger;
- setTimeout(()=>{if(!window.supabase)charger();},8000);document.head.appendChild(sc);}
+(function(){ecranConnexion();document.getElementById("err").textContent="⏳ Chargement de la connexion… écris ton numéro et ton mot de passe, attends quelques secondes.";
+let essais=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"],i=0,demarre=false;
+function charger(){if(demarre)return; if(window.supabase){demarre=true;return demarrer();}
+ const sc=document.createElement("script");sc.src=essais[i%essais.length];i++;
+ sc.onload=()=>{if(window.supabase&&!demarre){demarre=true;demarrer();}};
+ sc.onerror=()=>setTimeout(charger,2000);
+ setTimeout(()=>{if(!window.supabase)charger();},25000);
+ document.head.appendChild(sc);}
 charger();})();
 </script></body></html>
