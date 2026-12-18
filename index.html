@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TiaMadagascar — Rencontres 100% Gasy</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#d90429"><link rel="apple-touch-icon" href="icon-192.png"><title>TiaMadagascar — Rencontres 100% Gasy</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#fff5f5;color:#222}
@@ -298,4 +298,8 @@ async function valider(id,uid,jours,montant){
 }
 async function refuser(id){await sb.from("paiements").update({statut:"refuse"}).eq("id",id);ecranAdmin();}
 init();
-</script></body></html>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;
+const b=document.createElement("button");b.textContent="📲 Installer l'application TiaMadagascar";
+b.style.cssText="position:fixed;bottom:86px;left:12px;right:12px;z-index:99";
+b.onclick=async()=>{b.remove();installEvt.prompt();};document.body.appendChild(b);});</script></body></html>
