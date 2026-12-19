@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#d90429"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="TiaMadagascar, rencontres sérieuses 100% Gasy à Madagascar. Inscription gratuite avec ton numéro téléphone."><title>TiaMadagascar — Rencontres 100% Gasy</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#fff5f5;color:#222}
+header{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;box-shadow:0 1px 6px #0002;z-index:5}
+.logo{color:#d90429;font-weight:900;font-size:22px}.wrap{max-width:520px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+button{background:#d90429;color:#fff;border:0;padding:14px 16px;border-radius:14px;font-size:16px;font-weight:700;width:100%;margin:6px 0;cursor:pointer}
+button.ghost{background:#eee;color:#222}button.sel{background:#222}
+.row{display:flex;gap:8px}.row button{flex:1}
+nav{display:flex;gap:4px;position:fixed;bottom:0;left:0;right:0;background:#fff;padding:6px;box-shadow:0 -1px 8px #0002;z-index:5}
+nav button{background:#fff;color:#333;font-size:12px;padding:9px 2px}nav button.on{color:#d90429}
+.photo{width:100%;height:auto;max-height:540px;object-fit:contain;border-radius:18px;background:#ffd6dd}
+.avatar{width:100%;height:420px;border-radius:18px;background:linear-gradient(135deg,#ff758f,#d90429);color:#fff;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900}
+.grille{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.grille img{width:100%;height:120px;object-fit:cover;border-radius:12px}.grille button{font-size:12px;padding:6px 2px}.small{color:#666;font-size:14px}.big{font-size:26px;font-weight:900}.num{font-size:30px;font-weight:900;text-align:center;letter-spacing:1px}
+.hide{display:none}.pastille{background:#e11d48;color:#fff;border-radius:20px;padding:1px 7px;font-size:12px;font-weight:bold}.msg{padding:8px 12px;border-radius:14px;margin:5px 0;max-width:80%}.me{background:#d90429;color:#fff;margin-left:auto}.them{background:#eee}
+.badge{background:#fff3cd;padding:4px 9px;border-radius:20px;font-size:13px}
+</style></head><body>
+<header><div class="logo"><img src="logo.jpg" alt="TiaMadagascar" style="height:46px;vertical-align:middle;border-radius:8px"></div><div id="who"></div></header>
+<div class="wrap" id="app"><div class="card" style="text-align:center"><img src="logo.jpg" alt="TiaMadagascar" style="width:250px;max-width:85%;border-radius:14px"><p>Rencontres sérieuses à Madagascar</p><input id="email" type="text" placeholder="📱 Numéro téléphone (03x...) ou e-mail"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="connexion()">Se connecter</button><button class="ghost" onclick="inscription()">Créer mon compte</button><p class="small" id="err">Écris ton numéro et un mot de passe de 6 chiffres minimum.</p></div></div>
+<nav id="nav" class="hide">
+<button data-v="decouvrir">🔥<br>Découvrir</button><button data-v="matchs">💘<br>Matchs</button>
+<button data-v="messages">💬<br>Messages <span id="badgeMsg" class="pastille hide">0</span></button><button data-v="vip">👑<br>VIP</button><button data-v="profil">👤<br>Profil</button>
+<button data-v="admin" id="navAdmin" class="hide">🛡️<br>Admin</button></nav>
+<script>
+
+const SB_URL="https://adysrwjntkdlxtggagej.supabase.co",SB_KEY="sb_publishable_rg4_wMbUow56ACGJ-3uasA_oF0YfJ3I";
+let session=null;try{session=JSON.parse(localStorage.getItem("tia-session")||"null");}catch(e){}
+function sbHeaders(extra){const h={"apikey":SB_KEY,"Authorization":"Bearer "+((session&&session.access_token)||SB_KEY),"Content-Type":"application/json"};if(extra)for(const k in extra)h[k]=extra[k];return h;}
+async function sbFetch(url,opt){const r=await fetch(url,opt);let d=null;const t=await r.text();try{d=t?JSON.parse(t):null;}catch(e){d=t;}
+ if(!r.ok)return{data:null,error:{message:(d&&(d.msg||d.message||d.error_description||d.error))||("Erreur "+r.status)},count:null};
+ return{data:d,error:null,count:parseInt((r.headers.get("content-range")||"").split("/")[1])||0};}
+function sauverSession(d){if(d&&d.access_token){session=d;try{localStorage.setItem("tia-session",JSON.stringify(d));}catch(e){}}}
+class Q{constructor(t){this.t=t;this.m="GET";this.f=[];this.body=null;this.single=false;this.head=false;}
+ select(c,o){this.cols=c||"*";if(o&&o.head)this.head=true;return this;}
+ eq(c,v){this.f.push(c+"=eq."+encodeURIComponent(v));return this;}
+ neq(c,v){this.f.push(c+"=neq."+encodeURIComponent(v));return this;}
+ in(c,vs){this.f.push(c+"=in.("+vs.map(encodeURIComponent).join(",")+")");return this;}
+ or(x){this.f.push("or=("+x+")");return this;}
+ order(c,o){this.f.push("order="+c+"."+(o&&o.ascending?"asc":"desc"));return this;}
+ maybeSingle(){this.single=true;return this;}
+ insert(b){this.m="POST";this.body=b;return this;}
+ upsert(b){this.m="POST";this.body=b;this.up=true;return this;}
+ update(b){this.m="PATCH";this.body=b;return this;}
+ delete(){this.m="DELETE";return this;}
+ async run(){let u=SB_URL+"/rest/v1/"+this.t;const q=[];
+  if(this.m==="GET"||this.head)q.push("select="+encodeURIComponent(this.cols||"*"));
+  const url=u+"?"+q.concat(this.f).join("&");
+  const h=sbHeaders(this.up?{"Prefer":"resolution=merge-duplicates"}:(this.head?{"Prefer":"count=exact"}:null));
+  const r=await sbFetch(url,{method:this.head?"HEAD":this.m,headers:h,body:this.body?JSON.stringify(this.body):undefined});
+  if(this.single&&Array.isArray(r.data))r.data=r.data[0]||null;
+  return r;}
+ then(ok,ko){return this.run().then(ok,ko);}}
+const sb={from:t=>new Q(t),
+ auth:{async getSession(){return{data:{session:session}};},
+  async signUp(o){const r=await sbFetch(SB_URL+"/auth/v1/signup",{method:"POST",headers:sbHeaders(),body:JSON.stringify(o)});
+   if(r.error)return r;sauverSession(r.data);return{data:{user:r.data.user||r.data,session:r.data.access_token?r.data:null},error:null};},
+  async signInWithPassword(o){const r=await sbFetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:sbHeaders(),body:JSON.stringify(o)});
+   if(r.error)return r;sauverSession(r.data);return{data:{user:r.data.user,session:r.data},error:null};},
+  async signOut(){session=null;try{localStorage.removeItem("tia-session");}catch(e){}return{};}},
+ storage:{from:b=>({getPublicUrl:path=>({data:{publicUrl:SB_URL+"/storage/v1/object/public/"+b+"/"+path}}),
+  async upload(path,f){const r=await fetch(SB_URL+"/storage/v1/object/"+b+"/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+((session&&session.access_token)||SB_KEY),"x-upsert":"true","Content-Type":f.type||"image/jpeg"},body:f});
+   return r.ok?{data:{path:path},error:null}:{data:null,error:{message:"Photo non envoyée, réessaie."}};},
+  async remove(paths){await sbFetch(SB_URL+"/storage/v1/object/"+b,{method:"DELETE",headers:sbHeaders(),body:JSON.stringify({prefixes:paths})});return{};}})}};
+function demarrer(){init();}
+
+let user=null, me=null, profils=[], idx=0, vue="decouvrir", op="MVola", forfait={j:2,m:1000}, matchSel=null;
+const app=document.getElementById("app");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const estVip=()=>me&&me.vip_until&&new Date(me.vip_until)>new Date();
+const estFondateur=()=>{const n=(((me&&me.full_name)||"")+" "+((me&&me.username)||"")).toLowerCase();return n.includes("hilaire")&&n.includes("andrianirina")};
+
+async function init(){
+  try{
+  const res=await Promise.race([sb.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(1),12000))]);
+  user=(res.data.session&&res.data.session.user)||null;
+  if(!user) return ecranConnexion();
+  await chargerMoi();
+  if(!me) return ecranCreationProfil();
+  document.getElementById("nav").classList.remove("hide");
+  document.getElementById("navAdmin").classList.toggle("hide",!estFondateur());
+  document.getElementById("who").innerHTML=esc(me.full_name||"")+(estVip()?' <span class="badge">👑 VIP</span>':"");
+  afficher();
+  }catch(e){ app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:60px">❤️</div><h2>Bienvenue sur TiaMadagascar</h2><p>Internet est lent, ça charge encore.</p><button onclick="location.reload()">🔄 Réessayer</button><p class="small">Ouvre le lien dans Chrome si ça continue.</p></div>`; }
+}
+async function chargerMoi(){const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle(); me=data;}
+
+function ecranConnexion(){
+  document.getElementById("nav").classList.add("hide");
+  app.innerHTML=`<div class="card" style="text-align:center"><img src="logo.jpg" alt="TiaMadagascar" style="width:250px;max-width:85%;border-radius:14px"><p>Rencontres sérieuses à Madagascar</p>
+  <input id="email" type="text" inputmode="email" placeholder="📱 Numéro téléphone (03x...) ou e-mail">
+  <input id="pass" type="password" placeholder="Mot de passe">
+  <p class="small" id="err" style="color:#d90429;font-weight:bold"></p>
+  <button onclick="connexion()">Se connecter</button>
+  <button class="ghost" onclick="inscription()">Créer mon compte</button></div>`;
+}
+function identifiant(){
+  let v=val("email").replace(/\s+/g,"");
+  if(v.includes("@"))return v.toLowerCase();
+  v=v.replace(/[^0-9+]/g,"");
+  if(v.startsWith("+261"))v="0"+v.slice(4);
+  if(v.startsWith("261")&&v.length>9)v="0"+v.slice(3);
+  return "tel"+v+"@tiamadagascar.vercel.app";
+}
+async function inscription(){
+  const email=identifiant(),password=val("pass");
+  if(val("email").length<8)return err("Écris ton numéro téléphone complet en haut.");
+  if(password.length<6)return err("Mot de passe : 6 lettres ou chiffres minimum.");
+  err("⏳ Création du compte… attends, ne ferme pas.");
+  const {data,error}=await sb.auth.signUp({email,password});
+  if(error) return err(error.message);
+  if(!data.session){
+    const c=await sb.auth.signInWithPassword({email,password});
+    if(c.error){err("Compte créé. Appuie maintenant sur Se connecter.");return;}
+    user=c.data.user;
+  } else user=data.user;
+  ecranCreationProfil();
+}
+async function connexion(){
+  err("⏳ Connexion… attends.");
+  const {data,error}=await sb.auth.signInWithPassword({email:identifiant(),password:val("pass")});
+  if(error) return err("Numéro/e-mail ou mot de passe incorrect.");
+  user=data.user; init();
+}
+const val=id=>document.getElementById(id).value.trim();
+const err=m=>document.getElementById("err").textContent=m;
+
+async function ecranCreationProfil(p){
+  p=p||me||{};
+  let mesPhotos=[];
+  if(me){const {data}=await sb.from("photos").select("*").eq("user_id",user.id).order("created_at",{ascending:true});mesPhotos=data||[];}
+  const urlPh=ph=>sb.storage.from("profile-photos").getPublicUrl(ph.storage_path).data.publicUrl;
+  app.innerHTML=`<div class="card"><h2>${me?"Mon profil":"Crée ton profil"}</h2>
+  ${p.photo_url?`<img class="photo" src="${esc(p.photo_url)}">`:""}
+  ${mesPhotos.length?`<p class="small">📸 Tes photos (${mesPhotos.length}) : ⭐ = photo principale</p><div class="grille">${mesPhotos.map(ph=>`<div><img src="${esc(urlPh(ph))}"><button class="ghost" onclick="photoPrincipale('${ph.storage_path}')">${ph.is_primary?"⭐ Principale":"⭐ Mettre principale"}</button><button class="ghost" onclick="supprimerPhoto('${ph.storage_path}')">🗑 Supprimer</button></div>`).join("")}</div>`:""}
+  <label>📷 Ajoute tes photos depuis l'album (tu peux en choisir plusieurs d'un coup)</label>
+  <input id="photo" type="file" accept="image/*" multiple>
+  <input id="full_name" placeholder="Nom complet" value="${esc(p.full_name||"")}">
+  <input id="username" placeholder="Prénom / pseudo" value="${esc(p.username||"")}">
+  <input id="age" type="number" min="18" placeholder="Âge (18+)" value="${p.age||""}">
+  <select id="gender"><option value="homme" ${p.gender=="homme"?"selected":""}>👨 Homme</option>
+  <option value="femme" ${p.gender=="femme"?"selected":""}>👩 Femme</option></select>
+  <button class="ghost" type="button" onclick="maPosition()">📍 Utiliser ma position (pour les kilomètres)</button><p class="small" id="posInfo"></p>
+  <input id="ville" placeholder="Ville" value="${esc(p.ville||p.city||"")}">
+  <textarea id="bio" placeholder="Petite présentation">${esc(p.bio||"")}</textarea>
+  <button onclick="sauverProfil()">Enregistrer et entrer</button>
+  ${me?"":'<button class="ghost" onclick="deconnexion()">🚪 Ce n\'est pas mon compte, se déconnecter</button>'}
+  <p class="small" id="err"></p>
+  ${me?'<button class="ghost" onclick="deconnexion()">Se déconnecter</button>':""}</div>`;
+}
+async function sauverProfil(){
+  let photo_url=(me&&me.photo_url)||null;
+  const fichiers=[...document.getElementById("photo").files].slice(0,10);
+  for(let i=0;i<fichiers.length;i++){
+    const f=fichiers[i]; err("Envoi photo "+(i+1)+" / "+fichiers.length+"…");
+    const path=user.id+"/"+Date.now()+"-"+i+"-"+f.name.replace(/\s+/g,"_");
+    const up=await sb.storage.from("profile-photos").upload(path,f,{upsert:true});
+    if(up.error) return err("Photo refusée : "+up.error.message);
+    const url=sb.storage.from("profile-photos").getPublicUrl(path).data.publicUrl;
+    if(!photo_url) photo_url=url;
+    await sb.from("photos").insert({user_id:user.id,storage_path:path,is_primary:photo_url==url});
+  }
+  const age=parseInt(val("age"));
+  if(!val("full_name")||!age||age<18) return err("Mets ton nom et ton âge (18+).");
+  const row={id:user.id,full_name:val("full_name"),username:val("username")||val("full_name"),
+    age,gender:val("gender"),ville:val("ville"),city:val("ville"),bio:val("bio"),photo_url,latitude:window._lat||(me&&me.latitude)||null,longitude:window._lng||(me&&me.longitude)||null};
+  const {error}=await sb.from("profiles").upsert(row);
+  if(error) return err(error.message);
+  await chargerMoi(); vue="decouvrir"; init();
+}
+async function photoPrincipale(path){
+  const url=sb.storage.from("profile-photos").getPublicUrl(path).data.publicUrl;
+  await sb.from("photos").update({is_primary:false}).eq("user_id",user.id);
+  await sb.from("photos").update({is_primary:true}).eq("storage_path",path);
+  await sb.from("profiles").update({photo_url:url}).eq("id",user.id);
+  await chargerMoi(); ecranCreationProfil(me);
+}
+async function supprimerPhoto(path){
+  if(!confirm("Supprimer cette photo ?"))return;
+  await sb.storage.from("profile-photos").remove([path]);
+  await sb.from("photos").delete().eq("storage_path",path);
+  ecranCreationProfil(me);
+}
+function maPosition(){
+  const info=document.getElementById("posInfo");
+  if(!navigator.geolocation){info.textContent="Position non disponible sur ce téléphone.";return;}
+  info.textContent="Recherche de ta position…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    window._lat=pos.coords.latitude;window._lng=pos.coords.longitude;
+    info.textContent="✅ Position trouvée. Appuie Enregistrer, les autres verront à combien de km tu es.";
+  },()=>{info.textContent="❌ Position refusée. Autorise la position dans Chrome.";});
+}
+function distanceKm(a,b,c,d){
+  if(a==null||b==null||c==null||d==null)return null;
+  const R=6371,r=x=>x*Math.PI/180;
+  const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
+  return Math.round(2*R*Math.asin(Math.sqrt(h)));
+}
+async function deconnexion(){await sb.auth.signOut();user=null;me=null;init();}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{vue=b.dataset.v;afficher();});
+function afficher(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==vue));
+  if(vue=="decouvrir")return ecranDecouvrir();
+  if(vue=="matchs")return ecranMatchs();
+  if(vue=="messages")return ecranMessages();
+  if(vue=="vip")return ecranVip();
+  if(vue=="admin")return ecranAdmin();
+  ecranCreationProfil(me);
+}
+async function ecranDecouvrir(){
+  app.innerHTML="<p>Chargement…</p>";
+  const cherche=me.gender=="homme"?"femme":"homme";
+  const {data,error}=await sb.from("profiles").select("*").eq("gender",cherche).neq("id",user.id);
+  if(error){app.innerHTML=`<div class="card">${esc(error.message)}</div>`;return;}
+  const {data:likes}=await sb.from("likes").select("liked_id").eq("liker_id",user.id);
+  const deja=new Set((likes||[]).map(l=>l.liked_id));
+  const bloques=JSON.parse(localStorage.getItem("bloques")||"[]");
+  profils=(data||[]).filter(p=>!deja.has(p.id)&&!bloques.includes(p.id));
+  const {data:toutes}=await sb.from("photos").select("*").in("user_id",profils.map(p=>p.id));
+  profils.forEach(p=>{p._photos=(toutes||[]).filter(ph=>ph.user_id==p.id).sort((a,b)=>(b.is_primary-a.is_primary)).map(ph=>sb.storage.from("profile-photos").getPublicUrl(ph.storage_path).data.publicUrl);
+    if(!p._photos.length&&p.photo_url)p._photos=[p.photo_url]; p._ph=0;});
+  profils.forEach(p=>p._km=distanceKm(me.latitude,me.longitude,p.latitude,p.longitude));
+  profils.sort((a,b)=>(a._km==null?99999:a._km)-(b._km==null?99999:b._km));
+  idx=0; montrerProfil();
+}
+function montrerProfil(){
+  const p=profils[idx];
+  if(!p){app.innerHTML=`<div class="card" style="text-align:center"><h2>Pas encore de profil ici</h2>
+  <p>Invite tes amis à créer leur compte, ils apparaîtront ici.</p></div>`;return;}
+  app.innerHTML=`<div class="card">
+  ${(p._photos||[]).length?`<img class="photo" src="${esc(p._photos[p._ph||0])}" onclick="photoSuivante()">
+  ${(p._photos.length>1)?`<div class="row"><button class="ghost" onclick="photoPrec()">◀ Photo</button><button class="ghost">📸 ${(p._ph||0)+1} / ${p._photos.length}</button><button class="ghost" onclick="photoSuivante()">Photo ▶</button></div>`:""}`:`<div class="avatar">${esc((p.full_name||"?")[0])}</div>`}
+  <div class="big">${esc(p.full_name||p.username||"")}${p.age?", "+p.age:""}</div>
+  <div class="small">📍 ${esc(p.ville||p.city||"Madagascar")}${p._km!=null?" · à "+p._km+" km de toi":""}</div><p>${esc(p.bio||"")}</p>
+  <div class="row"><button class="ghost" onclick="idx++;montrerProfil()">❌ Passer</button>
+  <button onclick="aimer('${p.id}')">❤️ J'aime</button></div>
+  <div class="row"><button class="ghost" onclick="signaler('${p.id}')">🚩 Signaler</button><button class="ghost" onclick="bloquer('${p.id}')">🚫 Bloquer</button></div></div>`;
+}
+function photoSuivante(){const p=profils[idx];p._ph=((p._ph||0)+1)%p._photos.length;montrerProfil();}
+function photoPrec(){const p=profils[idx];p._ph=((p._ph||0)-1+p._photos.length)%p._photos.length;montrerProfil();}
+async function signaler(id){
+  const raison=prompt("Pourquoi tu signales cette personne ? (faux compte, insultes, arnaque...)");
+  if(!raison)return;
+  const {error}=await sb.from("signalements").insert({signale_par:user.id,signale_id:id,raison});
+  alert(error?"Erreur : "+error.message:"Merci, le fondateur va regarder. 🚩");
+}
+function bloquer(id){
+  if(!confirm("Bloquer cette personne ? Tu ne la verras plus."))return;
+  const b=JSON.parse(localStorage.getItem("bloques")||"[]"); b.push(id);
+  localStorage.setItem("bloques",JSON.stringify(b));
+  idx++; montrerProfil();
+}
+async function aimer(id){
+  await sb.from("likes").insert({liker_id:user.id,liked_id:id});
+  const {data}=await sb.from("likes").select("*").eq("liker_id",id).eq("liked_id",user.id).maybeSingle();
+  if(data) alert("💘 C'est un match ! Va dans Matchs pour écrire.");
+  idx++; montrerProfil();
+}
+async function majBadge(){
+  const b=document.getElementById("badgeMsg"); if(!b||!user)return;
+  const {count}=await sb.from("messages").select("id",{count:"exact",head:true})
+    .eq("receiver_id",user.id).eq("is_read",false);
+  b.textContent=count||0; b.classList.toggle("hide",!count);
+}
+setInterval(()=>{if(user)majBadge();},15000);
+async function ecranMessages(){
+  app.innerHTML="<p>Chargement…</p>";
+  const {data}=await sb.from("messages").select("*")
+    .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+    .order("created_at",{ascending:false});
+  const convs={};
+  (data||[]).forEach(m=>{
+    const autre=m.sender_id==user.id?m.receiver_id:m.sender_id;
+    if(!convs[autre])convs[autre]={dernier:m,nonLus:0};
+    if(m.receiver_id==user.id&&!m.is_read)convs[autre].nonLus++;
+  });
+  const ids=Object.keys(convs);
+  if(!ids.length){app.innerHTML='<div class="card"><h2>💬 Messages</h2><p>Pas encore de message. Fais un match dans Découvrir ❤️</p></div>';return;}
+  const {data:gens}=await sb.from("profiles").select("id,full_name,photo_url").in("id",ids);
+  const {data:phsMsg}=await sb.from("photos").select("*").in("user_id",ids);
+  (gens||[]).forEach(g=>{{const ph=(phsMsg||[]).find(x=>x.user_id==g.id);if(ph)g.photo_url=sb.storage.from("profile-photos").getPublicUrl(ph.storage_path).data.publicUrl;}});
+  const nom=id=>(gens||[]).find(g=>g.id==id)||{};
+  app.innerHTML="<h2>💬 Messages</h2>"+ids.map(id=>{const c=convs[id],g=nom(id);
+    const av=g.photo_url?`<img src="${esc(g.photo_url)}" onclick='event.stopPropagation();voirProfil(${JSON.stringify(id)})' onerror="this.outerHTML='<span style=&quot;display:inline-flex;width:56px;height:56px;border-radius:50%;background:#d90429;color:#fff;align-items:center;justify-content:center;font-size:26px;font-weight:900;vertical-align:middle;margin-right:10px&quot;>'+this.alt+'</span>'" alt="${esc((g.full_name||"?").charAt(0).toUpperCase())}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;cursor:pointer">`
+    :`<span onclick='event.stopPropagation();voirProfil(${JSON.stringify(id)})' style="display:inline-flex;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ff758f,#d90429);color:#fff;align-items:center;justify-content:center;font-size:26px;font-weight:900;vertical-align:middle;margin-right:10px;cursor:pointer">${esc((g.full_name||"?").charAt(0).toUpperCase())}</span>`;
+    return `<div class="card" onclick='ouvrirDiscussion(${JSON.stringify(id)},${JSON.stringify(g.full_name||"")})' style="cursor:pointer;${c.nonLus?"border:2px solid #e11d48":""}">
+    ${av}<b onclick='event.stopPropagation();voirProfil(${JSON.stringify(id)})' style="cursor:pointer;text-decoration:underline">${esc(g.full_name||"Personne")}</b> ${c.nonLus?`<span class="pastille">${c.nonLus} nouveau${c.nonLus>1?"x":""}</span>`:""}
+    <br><span class="small">${c.dernier.sender_id==user.id?"Toi : ":""}${esc(c.dernier.content||"")}</span></div>`;}).join("");
+  majBadge();
+}
+async function ecranMatchs(){
+  app.innerHTML="<p>Chargement…</p>";
+  const {data:mes}=await sb.from("likes").select("liked_id").eq("liker_id",user.id);
+  const {data:leurs}=await sb.from("likes").select("liker_id").eq("liked_id",user.id);
+  const ids=(mes||[]).map(l=>l.liked_id).filter(id=>(leurs||[]).some(l=>l.liker_id==id));
+  if(!ids.length){app.innerHTML='<div class="card">Pas encore de match. Continue dans Découvrir ❤️</div>';return;}
+  const {data}=await sb.from("profiles").select("*").in("id",ids);
+  app.innerHTML="<h2>💘 Mes matchs</h2>"+(data||[]).map(p=>`<div class="card">
+    <b>${esc(p.full_name||"")}</b> <span class="small">${esc(p.ville||"")}</span>
+    <button onclick='ouvrirDiscussion(${JSON.stringify(p.id)},${JSON.stringify(p.full_name||"")})'>💬 Écrire</button></div>`).join("");
+}
+async function voirProfil(id){
+  app.innerHTML="<p>Chargement du profil…</p>";
+  const {data:p}=await sb.from("profiles").select("*").eq("id",id).maybeSingle();
+  if(!p){app.innerHTML='<div class="card">Profil introuvable.</div>';return;}
+  const {data:phs}=await sb.from("photos").select("*").eq("user_id",id).order("created_at",{ascending:true});
+  let urls=(phs||[]).map(ph=>sb.storage.from("profile-photos").getPublicUrl(ph.storage_path).data.publicUrl);
+  if(!urls.length&&p.photo_url)urls=[p.photo_url];
+  app.innerHTML=`<div class="card">
+  ${urls.length?urls.map(u=>`<img class="photo" src="${esc(u)}" onerror="this.style.display='none'" style="margin-bottom:8px">`).join(""):`<div class="avatar">${esc((p.full_name||"?").charAt(0).toUpperCase())}</div>`}
+  <h2>${esc(p.full_name||"")} ${p.age?"· "+p.age+" ans":""}</h2>
+  <p>📍 ${esc(p.ville||"")}</p>
+  ${p.bio?`<p>${esc(p.bio)}</p>`:""}
+  <button onclick='ouvrirDiscussion(${JSON.stringify(p.id)},${JSON.stringify(p.full_name||"")})'>💬 Écrire à ${esc(p.full_name||"")}</button>
+  <button class="ghost" onclick="vue='messages';afficher()">⬅️ Retour aux messages</button>
+  </div>`;
+}
+async function ouvrirDiscussion(id,nom){
+  matchSel={id,nom};
+  await sb.from("messages").update({is_read:true}).eq("sender_id",id).eq("receiver_id",user.id).eq("is_read",false);
+  majBadge();
+  const {data}=await sb.from("messages").select("*")
+    .or(`and(sender_id.eq.${user.id},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${user.id})`)
+    .order("created_at");
+  const envoyes=(data||[]).filter(m=>m.sender_id==user.id).length;
+  app.innerHTML=`<div class="card"><h3>💬 ${esc(nom)}</h3>
+  ${(data||[]).map(m=>`<div class="msg ${m.sender_id==user.id?"me":"them"}">${esc(m.content)}</div>`).join("")||'<p class="small">Dis bonjour 👋</p>'}
+  ${!estVip()&&envoyes>=3?'<p>Limite gratuite atteinte. Passe VIP 👑 pour écrire sans limite.</p><button onclick="vue=\'vip\';afficher()">Passer VIP</button>'
+  :`<div class="row"><input id="texte" placeholder="Ton message"><button style="flex:0 0 90px" onclick="envoyerMsg()">Envoyer</button></div>`}
+  </div>`;
+}
+async function envoyerMsg(){
+  const content=val("texte"); if(!content)return;
+  await sb.from("messages").insert({sender_id:user.id,receiver_id:matchSel.id,content});
+  ouvrirDiscussion(matchSel.id,matchSel.nom);
+}
+const OPS={"MVola":{n:"034 77 769 45",d:"Laza John",label:"Telma / MVola"},
+"Orange Money":{n:"037 31 292 28",d:"Ayden",label:"Orange Money"},
+"Airtel Money":{n:"033 72 535 97",d:"Nadia Solonge",label:"Airtel Money"}};
+function ecranVip(){
+  const o=OPS[op];
+  app.innerHTML=`<div class="card"><h2>👑 VIP</h2>
+  <p>${estVip()?"Ton VIP est actif jusqu'au "+new Date(me.vip_until).toLocaleDateString("fr-FR"):"Messages illimités avec le VIP."}</p>
+  <div class="row">${[[2,1000],[4,2000],[15,5000],[30,10000]].map(([j,m])=>
+    `<button class="${forfait.j==j?"sel":"ghost"}" onclick="forfait={j:${j},m:${m}};ecranVip()">${j==30?"1 mois":j+" jours"}<br>${m} Ar</button>`).join("")}</div>
+  <div class="row">${Object.keys(OPS).map(k=>
+    `<button class="${op==k?"sel":"ghost"}" onclick="op='${k}';ecranVip()">${OPS[k].label}</button>`).join("")}</div>
+  <p style="text-align:center">👉 Envoie <b>${forfait.m} Ar</b> sur ce numéro ${o.label} :</p>
+  <div class="num">${o.n}</div><p style="text-align:center">Nom du distributeur : <b>${o.d}</b></p>
+  <button class="ghost" onclick="navigator.clipboard.writeText('${o.n.replace(/ /g,"")}');alert('Numéro copié')">📋 Copier le numéro</button>
+  <input id="telephone" placeholder="Ton numéro à toi (celui qui a envoyé)">
+  <input id="reference" placeholder="Référence de transaction">
+  <button onclick="envoyerPreuve()">Envoyer ma preuve</button><p class="small" id="err"></p></div>
+  <div id="historique"></div>`;
+  historique();
+}
+async function envoyerPreuve(){
+  if(val("telephone").replace(/[^0-9]/g,"").length<9) return err("Écris ton numéro complet, celui qui a envoyé l'argent.");
+  if(val("reference").length<2) return err("Écris la référence de transaction.");
+  const {error}=await sb.from("paiements").insert({user_id:user.id,operateur:op,montant:forfait.m,
+    reference:val("reference"),statut:"en_attente",telephone:val("telephone"),forfait_jours:forfait.j});
+  if(error) return err(error.message);
+  alert("✅ Envoyé ! Le fondateur va vérifier l'argent reçu, puis valider ton VIP.");
+  ecranVip();
+}
+async function historique(){
+  const {data}=await sb.from("paiements").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+  const el=document.getElementById("historique"); if(!el||!(data&&data.length))return;
+  el.innerHTML="<h3>Mes paiements</h3>"+data.map(p=>`<div class="card">${esc(p.operateur)} · ${p.montant} Ar · ${p.forfait_jours} jours<br>
+  Réf : <b>${esc(p.reference)}</b> — ${p.statut=="valide"?"✅ Validé":p.statut=="refuse"?"❌ Refusé":"⏳ En attente"}</div>`).join("");
+}
+async function ecranAdmin(){
+  if(!estFondateur()){app.innerHTML='<div class="card">Réservé au fondateur.</div>';return;}
+  const {data}=await sb.from("paiements").select("*").order("created_at",{ascending:false});
+  const {data:gens}=await sb.from("profiles").select("id,full_name,gender,ville,age");
+  const noms={};(gens||[]).forEach(g=>noms[g.id]=g.full_name||"");
+  const tous=data||[],nouvelles=tous.filter(x=>x.statut=="en_attente"),anciennes=tous.filter(x=>x.statut!="en_attente");
+  const carte=p=>`<div class="card" style="${p.statut=="en_attente"?"border:3px solid #d90429":"opacity:.85"}"><b>${esc(p.operateur)} · ${p.montant} Ar / ${p.forfait_jours} jours</b><br>
+  👤 Envoyé par : <b>${esc(noms[p.user_id]||"Membre")}</b><br>📱 Numéro qui a envoyé l'argent :<br><span class="big">${esc(p.telephone||"⚠️ pas écrit")}</span><br>
+  Référence : <span class="big">${esc(p.reference)}</span><br>
+  Statut : ${p.statut=="valide"?"✅ Validé":p.statut=="refuse"?"❌ Refusé":"🔴 NOUVELLE demande"}
+  ${p.statut=="en_attente"?`<div class="row"><button onclick="valider('${p.id}','${p.user_id}',${p.forfait_jours},${p.montant})">✅ Valider et activer VIP</button>
+  <button class="ghost" onclick="refuser('${p.id}')">Refuser</button></div><button class="ghost" onclick="supprimerDemande('${p.id}')">🗑️ Supprimer cette demande</button>`
+  :`<button class="ghost" onclick="supprimerDemande('${p.id}')">🗑️ Supprimer cette demande</button>`}</div>`;
+  app.innerHTML=`<h2>🛡️ Administration des paiements</h2>
+  <p class="small">Valide uniquement après avoir vérifié le transfert reçu sur ton numéro.</p>
+  <h3>🔴 Nouvelles demandes (${nouvelles.length})</h3>
+  ${nouvelles.map(carte).join("")||'<div class="card">Aucune nouvelle demande.</div>'}
+  <h3>Anciennes demandes (${anciennes.length})</h3>
+  ${anciennes.length?'<button class="ghost" onclick="supprimerAnciennes()">🗑️ Tout supprimer les anciennes</button>':""}
+  ${tous.length?'<button class="ghost" onclick="supprimerToutesDemandes()">🗑️ Supprimer TOUTES les demandes</button>':""}
+  ${anciennes.map(carte).join("")}
+  <h3>👥 Personnes inscrites (${(gens||[]).length})</h3>
+  ${(gens||[]).map(g=>`<div class="card"><b>${esc(g.full_name||"")}</b> · ${esc(g.gender||"")} · ${g.age||""} · ${esc(g.ville||"")}
+  <button class="ghost" onclick="supprimerMembre('${g.id}','${esc(g.full_name||"")}')">🗑️ Supprimer ce membre</button></div>`).join("")}`;
+}
+async function supprimerDemande(id){if(!confirm("Supprimer cette demande ?"))return;
+  const {error}=await sb.from("paiements").delete().eq("id",id);
+  if(error)alert("Pas supprimé : "+error.message);ecranAdmin();}
+async function supprimerAnciennes(){if(!confirm("Supprimer TOUTES les anciennes demandes validées et refusées ? Les nouvelles restent."))return;
+  const {data}=await sb.from("paiements").select("id,statut");
+  for(const p of (data||[])){if(p.statut!="en_attente")await sb.from("paiements").delete().eq("id",p.id);}
+  ecranAdmin();}
+async function supprimerToutesDemandes(){if(!confirm("Supprimer TOUTES les demandes, nouvelles et anciennes ?"))return;
+  const {data}=await sb.from("paiements").select("id");
+  for(const p of (data||[]))await sb.from("paiements").delete().eq("id",p.id);
+  ecranAdmin();}
+async function supprimerMembre(id,nom){if(!confirm("Supprimer le membre "+nom+" ? Son profil disparaîtra du site."))return;
+  await sb.from("photos").delete().eq("user_id",id);
+  await sb.from("likes").delete().eq("liker_id",id);
+  await sb.from("likes").delete().eq("liked_id",id);
+  await sb.from("messages").delete().eq("sender_id",id);
+  await sb.from("messages").delete().eq("receiver_id",id);
+  await sb.from("paiements").delete().eq("user_id",id);
+  await sb.from("signalements").delete().eq("signale_par",id);
+  await sb.from("signalements").delete().eq("signale_id",id);
+  const {error}=await sb.from("profiles").delete().eq("id",id);
+  if(error)alert("Pas supprimé : "+error.message);
+  ecranAdmin();}
+async function valider(id,uid,jours,montant){
+  await sb.from("paiements").update({statut:"valide"}).eq("id",id);
+  const fin=new Date(Date.now()+jours*864e5).toISOString();
+  await sb.from("profiles").update({vip_until:fin}).eq("id",uid);
+  await sb.from("abonnements").insert({user_id:uid,forfait_jours:jours,montant});
+  ecranAdmin();
+}
+async function refuser(id){await sb.from("paiements").update({statut:"refuse"}).eq("id",id);ecranAdmin();}
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;
+const b=document.createElement("button");b.textContent="📲 Installer l'application TiaMadagascar";
+b.style.cssText="position:fixed;bottom:86px;left:12px;right:12px;z-index:99";
+b.onclick=async()=>{b.remove();installEvt.prompt();};document.body.appendChild(b);});</script><script>demarrer();</script></body></html>
