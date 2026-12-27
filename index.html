@@ -725,4 +725,23 @@ window.addEventListener('load',function(){
 });
 </script>
 <!-- FIN CORRECTION LANCEMENT JEU -->
+<!-- CORRECTION LANCEMENT JEU -->
+<script>
+window.addEventListener('load',function(){
+ window.creerPari=function(){
+  var miseEl=document.getElementById('mise');
+  var mise=miseEl?parseInt(miseEl.value):5;
+  if(pieces<mise){alert('Pas assez de pièces. Clique Pub +5 ou Acheter des pièces.');return;}
+  pieces-=mise; majPieces(); if(window.maj2)maj2();
+  var nom=(document.getElementById('partenaire')||{}).value||'ton match';
+  var rec=(document.getElementById('recompense')||{}).value||'Crédit 4 jours';
+  nouvellePartie();
+  var r=document.getElementById('resultat');
+  if(r)r.innerHTML='🤝 Pari avec <b>'+nom+'</b> : mise '+mise+' pièces, récompense <b>'+rec+'</b>. Trouve les paires !';
+  var p=document.getElementById('plateau');
+  if(p){p.style.display='grid';setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'});},100);}
+ };
+});
+</script>
+<!-- FIN CORRECTION LANCEMENT JEU -->
 </body></html>
