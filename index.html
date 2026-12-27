@@ -744,4 +744,76 @@ window.addEventListener('load',function(){
 });
 </script>
 <!-- FIN CORRECTION LANCEMENT JEU -->
+<!-- CORRECTION FINALE JEU -->
+<script>
+window.addEventListener('load',function(){
+ if(typeof pieces==='undefined'||pieces<5){pieces=10;}
+ function aff(){var a=document.getElementById('pieces2');if(a)a.textContent=pieces;localStorage.setItem('pieces',pieces);}
+ window.maj2=aff; window.majPieces=aff;
+ window.pubPieces=function(){pieces+=5;aff();alert('+5 pièces ! Tu as maintenant '+pieces+' pièces.');};
+ window.creerPari=function(){
+  var mise=parseInt((document.getElementById('mise')||{}).value||'5');
+  if(pieces<mise){alert('Pas assez de pièces. Clique Pub +5.');return;}
+  pieces-=mise;aff();
+  var nom=(document.getElementById('partenaire')||{}).value||'ton match';
+  var rec=(document.getElementById('recompense')||{}).value||'Crédit 4 jours';
+  var cartes=['❤️','❤️','🌹','🌹','😍','😍','💌','💌','🔥','🔥','⭐','⭐'].sort(function(){return Math.random()-.5});
+  var p=document.getElementById('plateau');p.innerHTML='';p.style.display='grid';
+  var ouvertes=[],trouvees=0,coups=0;
+  cartes.forEach(function(c){
+   var b=document.createElement('button');b.textContent='?';b.dataset.c=c;
+   b.style.cssText='height:70px;font-size:28px;border-radius:14px;border:0;background:#3b2a6d;color:#fff;width:100%!important';
+   b.onclick=function(){
+    if(b.textContent!=='?'||ouvertes.length>=2)return;
+    b.textContent=c;ouvertes.push(b);
+    if(ouvertes.length===2){coups++;
+     if(ouvertes[0].dataset.c===ouvertes[1].dataset.c){trouvees++;ouvertes=[];
+      if(trouvees===6){document.getElementById('resultat').innerHTML='🎉 Gagné en '+coups+' coups ! Récompense : <b>'+rec+'</b><br><button onclick="navigator.clipboard.writeText(\'🎮 Jeu de Match à 2 : j\'ai fini en '+coups+' coups ! Pari : '+rec+'. À toi de battre mon score !\');alert(\'Copié ! Colle-le dans Messages\')" style="width:auto!important;padding:12px 18px;border-radius:999px;border:0;background:#00e5c7;font-weight:bold">📋 Copier pour envoyer dans Messages</button>';}
+     }else{setTimeout(function(){ouvertes.forEach(function(x){x.textContent='?'});ouvertes=[];},700);}
+    }};
+   p.appendChild(b);
+  });
+  document.getElementById('msgJeu').textContent='🤝 Pari avec '+nom+' : mise '+mise+' pièces, récompense '+rec+'. Trouve les paires !';
+  setTimeout(function(){p.scrollIntoView({behavior:'smooth'});},100);
+ };
+ aff();
+});
+</script>
+<!-- FIN CORRECTION FINALE JEU -->
+<!-- CORRECTION FINALE JEU -->
+<script>
+window.addEventListener('load',function(){
+ if(typeof pieces==='undefined'||pieces<5){pieces=10;}
+ function aff(){var a=document.getElementById('pieces2');if(a)a.textContent=pieces;localStorage.setItem('pieces',pieces);}
+ window.maj2=aff; window.majPieces=aff;
+ window.pubPieces=function(){pieces+=5;aff();alert('+5 pièces ! Tu as maintenant '+pieces+' pièces.');};
+ window.creerPari=function(){
+  var mise=parseInt((document.getElementById('mise')||{}).value||'5');
+  if(pieces<mise){alert('Pas assez de pièces. Clique Pub +5.');return;}
+  pieces-=mise;aff();
+  var nom=(document.getElementById('partenaire')||{}).value||'ton match';
+  var rec=(document.getElementById('recompense')||{}).value||'Crédit 4 jours';
+  var cartes=['❤️','❤️','🌹','🌹','😍','😍','💌','💌','🔥','🔥','⭐','⭐'].sort(function(){return Math.random()-.5});
+  var p=document.getElementById('plateau');p.innerHTML='';p.style.display='grid';
+  var ouvertes=[],trouvees=0,coups=0;
+  cartes.forEach(function(c){
+   var b=document.createElement('button');b.textContent='?';b.dataset.c=c;
+   b.style.cssText='height:70px;font-size:28px;border-radius:14px;border:0;background:#3b2a6d;color:#fff;width:100%!important';
+   b.onclick=function(){
+    if(b.textContent!=='?'||ouvertes.length>=2)return;
+    b.textContent=c;ouvertes.push(b);
+    if(ouvertes.length===2){coups++;
+     if(ouvertes[0].dataset.c===ouvertes[1].dataset.c){trouvees++;ouvertes=[];
+      if(trouvees===6){document.getElementById('resultat').innerHTML='🎉 Gagné en '+coups+' coups ! Récompense : <b>'+rec+'</b><br><button onclick="navigator.clipboard.writeText(\'🎮 Jeu de Match à 2 : j\'ai fini en '+coups+' coups ! Pari : '+rec+'. À toi de battre mon score !\');alert(\'Copié ! Colle-le dans Messages\')" style="width:auto!important;padding:12px 18px;border-radius:999px;border:0;background:#00e5c7;font-weight:bold">📋 Copier pour envoyer dans Messages</button>';}
+     }else{setTimeout(function(){ouvertes.forEach(function(x){x.textContent='?'});ouvertes=[];},700);}
+    }};
+   p.appendChild(b);
+  });
+  document.getElementById('msgJeu').textContent='🤝 Pari avec '+nom+' : mise '+mise+' pièces, récompense '+rec+'. Trouve les paires !';
+  setTimeout(function(){p.scrollIntoView({behavior:'smooth'});},100);
+ };
+ aff();
+});
+</script>
+<!-- FIN CORRECTION FINALE JEU -->
 </body></html>
