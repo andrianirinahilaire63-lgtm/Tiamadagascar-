@@ -637,4 +637,58 @@ window.addEventListener('load',function(){
 });
 </script>
 <!-- FIN JEU MATCH A 2 -->
+<!-- JEU DANS MATCH + MESSAGES + BARRE ATTACHE -->
+<style>
+#btnJeu{bottom:210px!important}
+.carteJeuMsg{background:linear-gradient(135deg,#3b2a6d,#e91e63);color:#fff;border-radius:18px;padding:16px;margin:12px;max-width:92%}
+.carteJeuMsg button{width:auto!important;background:#00e5c7;color:#06281f;border:0;border-radius:999px;padding:12px 18px;font-weight:bold}
+#btnAttacheJeu{width:auto!important;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:bold;margin:4px}
+</style>
+<script>
+(function(){
+function ouvrirJeu(){var e=document.getElementById('espaceJeu');if(e)e.style.display='block';}
+window.ouvrirJeuMatch=ouvrirJeu;
+function carte(){
+ var d=document.createElement('div');d.className='carteJeuMsg';d.id='carteJeuMsg';
+ d.innerHTML='<h3>🎮 Jeu de Match à 2</h3>'
+ +'<p>Vous avez matché ! Jouez ensemble directement ici.</p>'
+ +'<p><b>Comment ça se déroule :</b><br>1. Choisissez le pari et la récompense<br>2. Trouvez les paires de cartes<br>3. Celui qui finit avec le moins de coups gagne<br>4. Le gagnant reçoit la récompense : crédit 4 jours, rendez-vous, numéro, Facebook ou autre</p>'
+ +'<p>🪙 <b>Pièces</b> = pour le jeu &nbsp;|&nbsp; 👑 <b>Crédit VIP</b> = pour le site, ce n\'est pas la même chose.</p>'
+ +'<button onclick="ouvrirJeuMatch()">▶ Jouer maintenant / Faire un pari</button>';
+ return d;
+}
+function essayer(){
+ // bouton dans la barre d'attache / zone d'ecriture du message
+ if(!document.getElementById('btnAttacheJeu')){
+   var inputs=document.querySelectorAll('input,textarea');
+   for(var i=0;i<inputs.length;i++){
+     var ph=(inputs[i].placeholder||'').toLowerCase();
+     if(ph.indexOf('message')>=0||ph.indexOf('écri')>=0||ph.indexOf('ecri')>=0){
+       var b=document.createElement('button');b.id='btnAttacheJeu';b.type='button';b.textContent='🎮 Jeu';
+       b.onclick=ouvrirJeu;
+       inputs[i].parentNode.insertBefore(b,inputs[i]);
+       break;
+     }
+   }
+ }
+ // carte jeu quand match ou discussion ouverte
+ var txt=document.body.innerText||'';
+ var enDiscussion=/messages|discussion|envoy|écrire un message|ecrire un message/i.test(txt);
+ var enMatch=/c'est un match|c est un match|vous avez match|match !|nouveau match/i.test(txt);
+ if((enDiscussion||enMatch)&&!document.getElementById('carteJeuMsg')){
+   var inputs2=document.querySelectorAll('input,textarea');
+   for(var j=0;j<inputs2.length;j++){
+     var ph2=(inputs2[j].placeholder||'').toLowerCase();
+     if(ph2.indexOf('message')>=0||ph2.indexOf('écri')>=0||ph2.indexOf('ecri')>=0){
+       inputs2[j].parentNode.parentNode.insertBefore(carte(),inputs2[j].parentNode);
+       break;
+     }
+   }
+ }
+ if(!enDiscussion&&!enMatch){var c=document.getElementById('carteJeuMsg');if(c)c.remove();}
+}
+setInterval(essayer,1000);
+})();
+</script>
+<!-- FIN JEU DANS MATCH + MESSAGES -->
 </body></html>
