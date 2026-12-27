@@ -862,4 +862,33 @@ setInterval(function(){
 },500);
 </script>
 <!-- FIN ENVOI DIRECT RESULTAT -->
+<!-- CORRECTION ENVOI DIRECT SCORE -->
+<script>
+window.envoyerResultatJeu=function(texte){
+ var e=document.getElementById('espaceJeu'); if(e)e.style.display='none';
+ setTimeout(function(){
+  var inputs=document.querySelectorAll('input,textarea'),champ=null;
+  for(var i=0;i<inputs.length;i++){
+   var ph=(inputs[i].placeholder||'').toLowerCase();
+   if(ph.indexOf('écris')>=0||ph.indexOf('ecris')>=0||ph.indexOf('message')>=0){champ=inputs[i];break;}
+  }
+  if(!champ){alert('Ouvre d\'abord la discussion, puis clique Envoyer direct.');return;}
+  champ.focus();
+  var setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(champ),'value');
+  if(setter&&setter.set)setter.set.call(champ,texte);else champ.value=texte;
+  champ.dispatchEvent(new Event('input',{bubbles:true}));
+  champ.dispatchEvent(new Event('change',{bubbles:true}));
+  champ.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true}));
+  setTimeout(function(){
+   var btns=document.querySelectorAll('button'),env=null;
+   for(var j=0;j<btns.length;j++){
+    if((btns[j].textContent||'').trim()==='Envoyer'){env=btns[j];break;}
+   }
+   if(env&&champ.value){env.click();}
+   else alert('Le score est écrit dans la case. Clique Envoyer en rouge.');
+  },500);
+ },400);
+};
+</script>
+<!-- FIN CORRECTION ENVOI DIRECT SCORE -->
 </body></html>
