@@ -691,4 +691,19 @@ setInterval(essayer,1000);
 })();
 </script>
 <!-- FIN JEU DANS MATCH + MESSAGES -->
+<!-- 10 PIECES GRATUITES + PARI A PARTIR DE 5 -->
+<script>
+window.addEventListener('load',function(){
+ if(!localStorage.getItem('piecesGratuites')){
+   pieces=(pieces||0)+10;
+   localStorage.setItem('piecesGratuites','oui');
+   majPieces(); if(window.maj2)maj2();
+ }
+ var mise=document.getElementById('mise');
+ if(mise){mise.innerHTML='<option>5</option><option>10</option><option>20</option>';mise.value='5';}
+ var msg=document.getElementById('msgJeu');
+ if(msg)msg.textContent='🎁 Tu as 10 pièces gratuites pour commencer. Pari à partir de 5 pièces. Quand c\'est fini, tu paies pour continuer.';
+});
+</script>
+<!-- FIN 10 PIECES GRATUITES -->
 </body></html>
