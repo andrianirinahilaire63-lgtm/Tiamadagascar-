@@ -532,4 +532,60 @@ async function refuser(id){await sb.from("paiements").update({statut:"refuse"}).
 let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;
 const b=document.createElement("button");b.textContent="📲 Installer l'application TiaMadagascar";
 b.style.cssText="position:fixed;bottom:86px;left:12px;right:12px;z-index:99";
-b.onclick=async()=>{b.remove();installEvt.prompt();};document.body.appendChild(b);});</script><script>demarrer();</script></body></html>
+b.onclick=async()=>{b.remove();installEvt.prompt();};document.body.appendChild(b);});</script><script>demarrer();</script><!-- ===== JEU DE MATCH DEFI - TiaMadagascar - a coller avant </body> ===== -->
+<button id="btnJeu" onclick="document.getElementById('espaceJeu').style.display='block'" style="position:fixed;right:16px;bottom:90px;z-index:9999;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:14px 20px;font-size:18px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35)">🎮 Jeu</button>
+
+<div id="espaceJeu" style="display:none;position:fixed;inset:0;z-index:10000;background:#17102e;color:#fff;overflow:auto;padding:20px;font-family:Arial,sans-serif">
+  <button onclick="document.getElementById('espaceJeu').style.display='none'" style="float:right;background:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:bold">✕ Fermer</button>
+  <h2>🎮 Jeu de Match Défi</h2>
+  <p>Choisis la récompense avant de jouer :</p>
+  <select id="recompense" style="width:100%;padding:12px;border-radius:12px;font-size:16px">
+    <option>Crédit 4 jours</option><option>Accepter un rendez-vous</option>
+    <option>Passer ton numéro</option><option>Passer ton Facebook</option><option>Autre</option>
+  </select>
+  <p>🪙 Pièces : <b id="pieces">0</b> &nbsp; <button onclick="acheterPieces()" style="padding:10px 14px;border-radius:999px;border:0;background:#ffc107;font-weight:bold">Acheter des pièces</button>
+  <button onclick="pubPieces()" style="padding:10px 14px;border-radius:999px;border:0;background:#00e5c7;font-weight:bold">Regarder une pub +5</button></p>
+  <div id="paiement" style="display:none;background:#241a4d;border-radius:16px;padding:16px"></div>
+  <p id="msgJeu">Trouve les paires !</p>
+  <div id="plateau" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px"></div>
+  <p><button onclick="nouvellePartie()" style="padding:12px 20px;border-radius:999px;border:0;background:#e91e63;color:#fff;font-weight:bold">▶ Jouer / Rejouer (10 pièces)</button></p>
+</div>
+
+<script>
+let pieces=parseInt(localStorage.getItem('pieces')||'0'),ouvertes=[],trouvees=0,coups=0;
+function majPieces(){document.getElementById('pieces').textContent=pieces;localStorage.setItem('pieces',pieces)}
+function pubPieces(){pieces+=5;majPieces();alert('+5 pièces gratuites !')}
+function acheterPieces(){
+  let ref='PIECE-'+Math.floor(1000+Math.random()*9000);
+  document.getElementById('paiement').style.display='block';
+  document.getElementById('paiement').innerHTML=
+  '<h3>Acheter 100 pièces = 1 000 Ar</h3>'+
+  '<p>Telma / MVola : <b>034 77 769 45</b> — Laza John <button onclick="navigator.clipboard.writeText(\'0347776945\')">Copier</button></p>'+
+  '<p>Orange Money : <b>037 31 292 28</b> — RATOVOLAHIMANANA Yden <button onclick="navigator.clipboard.writeText(\'0373129228\')">Copier</button></p>'+
+  '<p>Airtel Money : <b>033 72 535 97</b> — Nadia Solonge <button onclick="navigator.clipboard.writeText(\'0337253597\')">Copier</button></p>'+
+  '<p>Référence à mettre dans le motif : <b>'+ref+'</b> <button onclick="navigator.clipboard.writeText(\''+ref+'\')">Copier</button></p>'+
+  '<p>PIECE-xxxx = pièces 🪙 &nbsp;|&nbsp; VIP-xxxx = crédit 👑<br>Après le transfert, préviens l\'admin avec cette référence. Il valide dans Admin &gt; Pièces à valider.</p>';
+}
+function nouvellePartie(){
+  if(pieces>=10){pieces-=10;majPieces()}
+  trouvees=0;coups=0;ouvertes=[];
+  let cartes=['❤️','❤️','🌹','🌹','😍','😍','💌','💌','🔥','🔥','⭐','⭐'].sort(()=>Math.random()-.5);
+  let p=document.getElementById('plateau');p.innerHTML='';
+  cartes.forEach(function(c){
+    let b=document.createElement('button');b.textContent='?';b.dataset.c=c;
+    b.style.cssText='height:70px;font-size:28px;border-radius:14px;border:0;background:#3b2a6d;color:#fff';
+    b.onclick=function(){
+      if(b.textContent!=='?'||ouvertes.length>=2)return;
+      b.textContent=c;ouvertes.push(b);
+      if(ouvertes.length===2){coups++;
+        if(ouvertes[0].dataset.c===ouvertes[1].dataset.c){trouvees++;ouvertes=[];if(trouvees===6)document.getElementById('msgJeu').textContent='🎉 Gagné en '+coups+' coups ! Récompense : '+document.getElementById('recompense').value;}
+        else setTimeout(function(){ouvertes.forEach(x=>x.textContent='?');ouvertes=[]},700);
+      }};
+    p.appendChild(b);
+  });
+  document.getElementById('msgJeu').textContent='Trouve les paires ! Récompense : '+document.getElementById('recompense').value;
+}
+majPieces();
+</script>
+<!-- ===== FIN JEU DE MATCH DEFI ===== -->
+</body></html>
