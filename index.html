@@ -816,4 +816,50 @@ window.addEventListener('load',function(){
 });
 </script>
 <!-- FIN CORRECTION FINALE JEU -->
+<!-- ENVOI DIRECT RESULTAT DANS MESSAGES -->
+<script>
+window.envoyerResultatJeu=function(texte){
+ var e=document.getElementById('espaceJeu'); if(e)e.style.display='none';
+ function essayer(n){
+  var inputs=document.querySelectorAll('input,textarea');
+  for(var i=0;i<inputs.length;i++){
+   var ph=(inputs[i].placeholder||'').toLowerCase();
+   if(ph.indexOf('message')>=0||ph.indexOf('écri')>=0||ph.indexOf('ecri')>=0){
+    inputs[i].focus(); inputs[i].value=texte;
+    inputs[i].dispatchEvent(new Event('input',{bubbles:true}));
+    inputs[i].dispatchEvent(new Event('change',{bubbles:true}));
+    setTimeout(function(){
+     var btns=document.querySelectorAll('button');
+     for(var j=0;j<btns.length;j++){
+      var t=(btns[j].textContent||'').trim().toLowerCase();
+      if(t==='envoyer'||t==='➤'||t==='>'||t.indexOf('envoyer')>=0){btns[j].click();return;}
+     }
+     alert('Résultat mis dans le message. Clique Envoyer.');
+    },300);
+    return;
+   }
+  }
+  if(n<5){
+   var nav=document.querySelectorAll('button,a');
+   for(var k=0;k<nav.length;k++){if((nav[k].textContent||'').toLowerCase().indexOf('message')>=0){nav[k].click();break;}}
+   setTimeout(function(){essayer(n+1);},700);
+  }else{
+   alert('Ouvre d\'abord la discussion avec ton partenaire, puis rejoue ou renvoie le résultat.');
+  }
+ }
+ essayer(0);
+};
+setInterval(function(){
+ var r=document.getElementById('resultat'); if(!r)return;
+ var btns=r.querySelectorAll('button');
+ for(var i=0;i<btns.length;i++){
+  if(btns[i].textContent.indexOf('Copier')>=0){
+   var texte='🎮 Jeu de Match à 2 : '+r.innerText.replace(/Copier pour envoyer dans Messages/g,'').trim()+' À toi de battre mon score !';
+   btns[i].textContent='📩 Envoyer direct dans Messages';
+   btns[i].onclick=(function(t){return function(){envoyerResultatJeu(t);};})(texte);
+  }
+ }
+},500);
+</script>
+<!-- FIN ENVOI DIRECT RESULTAT -->
 </body></html>
