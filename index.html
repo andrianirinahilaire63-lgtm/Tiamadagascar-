@@ -595,4 +595,46 @@ majPieces();
 #plateau button{width:100%!important}
 </style>
 <!-- FIN CORRECTION -->
+<!-- JEU MATCH A 2 COMME LA PHOTO + PARI -->
+<style>
+#btnJeu{width:auto!important;max-width:140px!important;background:#00e5c7!important;color:#06281f!important;right:14px!important;bottom:150px!important}
+</style>
+<script>
+window.addEventListener('load',function(){
+ var b=document.getElementById('btnJeu'); if(b)b.textContent='🎮 Jeu';
+ var e=document.getElementById('espaceJeu'); if(!e)return;
+ e.style.background='#17102e';
+ e.innerHTML='<button onclick="document.getElementById(\'espaceJeu\').style.display=\'none\'" style="float:right;width:auto!important;background:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:bold">✕ Fermer</button>'
+ +'<h2 style="color:#fff">🎮 Jeu de Match à 2</h2>'
+ +'<p style="color:#ddd">Trouve les paires de cartes, bats le score de l\'autre, et gagne la récompense.</p>'
+ +'<p style="color:#fff">🪙 Pièces : <b id="pieces2">0</b> <button onclick="acheterPieces()" style="width:auto!important;padding:10px 14px;border-radius:999px;border:0;background:#ffc107;font-weight:bold">Acheter des pièces</button> <button onclick="pubPieces();maj2()" style="width:auto!important;padding:10px 14px;border-radius:999px;border:0;background:#00e5c7;font-weight:bold">Pub +5</button></p>'
+ +'<div id="paiement" style="display:none;background:#241a4d;border-radius:16px;padding:16px;color:#fff"></div>'
+ +'<h3 style="color:#fff">🤝 Faire un pari</h3>'
+ +'<label style="color:#fff">Avec qui ? (prénom de la personne du match)</label><input id="partenaire" placeholder="Ex : Voary" style="width:100%;padding:12px;border-radius:12px;margin:6px 0">'
+ +'<label style="color:#fff">Récompense pour celui qui gagne</label><select id="recompense" style="width:100%;padding:12px;border-radius:12px;margin:6px 0"><option>Crédit 4 jours</option><option>Accepter un rendez-vous</option><option>Passer ton numéro</option><option>Passer ton Facebook</option><option>Autre</option></select>'
+ +'<label style="color:#fff">Mise du pari (pièces)</label><select id="mise" style="width:100%;padding:12px;border-radius:12px;margin:6px 0"><option>0</option><option>5</option><option>10</option><option>20</option></select>'
+ +'<p><button onclick="creerPari()" style="width:100%!important;padding:14px;border-radius:999px;border:0;background:#e91e63;color:#fff;font-weight:bold;font-size:17px">🤝 Créer le pari et jouer</button></p>'
+ +'<p id="msgJeu" style="color:#fff"></p><div id="plateau" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px"></div>'
+ +'<p id="resultat" style="color:#fff"></p>';
+ window.maj2=function(){var p=document.getElementById('pieces2');if(p)p.textContent=pieces};
+ window.creerPari=function(){
+   var mise=parseInt(document.getElementById('mise').value);
+   if(pieces<mise){alert('Pas assez de pièces. Achète des pièces ou regarde une pub.');return}
+   pieces-=mise;majPieces();maj2();
+   var nom=document.getElementById('partenaire').value||'ton match';
+   var rec=document.getElementById('recompense').value;
+   document.getElementById('resultat').innerHTML='Pari avec <b>'+nom+'</b> : mise '+mise+' pièces, récompense <b>'+rec+'</b>.<br>Après la partie, copie ton score et envoie-le lui dans Messages, il doit battre ton score.';
+   nouvellePartie();
+   var old=document.getElementById('msgJeu').textContent;
+   var iv=setInterval(function(){
+     var t=document.getElementById('msgJeu').textContent;
+     if(t.indexOf('Gagné')>=0){clearInterval(iv);
+       document.getElementById('resultat').innerHTML+='<br><br><button onclick="navigator.clipboard.writeText(\'🎮 Jeu de Match à 2 : j\'ai fini ! Pari : '+rec+', mise '+mise+' pièces. À toi de battre mon score !\');alert(\'Copié ! Colle-le dans Messages\')" style="width:auto!important;padding:12px 18px;border-radius:999px;border:0;background:#00e5c7;font-weight:bold">📋 Copier pour envoyer dans Messages</button>';
+     }
+   },500);
+ };
+ maj2();
+});
+</script>
+<!-- FIN JEU MATCH A 2 -->
 </body></html>
