@@ -891,4 +891,39 @@ window.envoyerResultatJeu=function(texte){
 };
 </script>
 <!-- FIN CORRECTION ENVOI DIRECT SCORE -->
+<!-- PAIEMENT ETRANGER -->
+<style>
+#btnEtranger{width:100%!important;background:#111!important;color:#fff!important;border:0;border-radius:18px;padding:18px;font-size:20px;font-weight:bold;margin:10px 0}
+#panneauEtranger{background:#fff8e1;border:2px solid #ffc107;border-radius:18px;padding:18px;margin:12px 0;color:#222}
+#panneauEtranger button{width:auto!important;background:#eee;color:#222;border:0;border-radius:999px;padding:10px 16px;font-weight:bold}
+</style>
+<script>
+setInterval(function(){
+ var txt=document.body.innerText||'';
+ var surVIP=txt.indexOf('Copier le numéro')>=0 && txt.indexOf('Orange Money')>=0;
+ if(!surVIP)return;
+ if(document.getElementById('btnEtranger'))return;
+ var btns=document.querySelectorAll('button'),airtel=null;
+ for(var i=0;i<btns.length;i++){if((btns[i].textContent||'').indexOf('Airtel')>=0){airtel=btns[i];break;}}
+ if(!airtel)return;
+ var b=document.createElement('button');b.id='btnEtranger';b.type='button';
+ b.textContent='🌍 Étranger / Orange Bank';
+ b.onclick=function(){
+  var p=document.getElementById('panneauEtranger');
+  if(p){p.style.display=p.style.display==='none'?'block':'none';return;}
+  p=document.createElement('div');p.id='panneauEtranger';
+  p.innerHTML='<h3>🌍 Paiement depuis l\'étranger</h3>'
+  +'<p>Envoie par <b>Orange Bank, Western Union, WorldRemit ou Remitly</b> à :</p>'
+  +'<p style="font-size:24px"><b>+261 37 31 292 28</b></p>'
+  +'<p>Nom complet : <b>RATOVOLAHIMANANA Yden</b></p>'
+  +'<p><button onclick="navigator.clipboard.writeText(\'+261373129228\');alert(\'Numéro copié\')">📋 Copier le numéro</button> '
+  +'<button onclick="navigator.clipboard.writeText(\'RATOVOLAHIMANANA Yden\');alert(\'Nom copié\')">📋 Copier le nom</button></p>'
+  +'<p>Après l\'envoi, écris ton numéro et la référence reçue en bas, puis clique <b>J\'ai envoyé l\'argent</b>.</p>'
+  +'<p>👑 <b>VIP-xxxx</b> = crédit VIP &nbsp;|&nbsp; 🪙 <b>PIECE-xxxx</b> = pièces du jeu</p>';
+  b.parentNode.insertBefore(p,b.nextSibling);
+ };
+ airtel.parentNode.insertBefore(b,airtel.nextSibling);
+},800);
+</script>
+<!-- FIN PAIEMENT ETRANGER -->
 </body></html>
