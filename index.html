@@ -926,4 +926,33 @@ setInterval(function(){
 },800);
 </script>
 <!-- FIN PAIEMENT ETRANGER -->
-</body></html>
+<!-- CORRECTION ETRANGER PRIX EUROS -->
+<style>
+#btnEtranger{display:block!important;width:100%!important;height:auto!important;min-height:0!important;padding:18px!important;margin:10px 0!important}
+#panneauEtranger{display:block;width:100%!important;box-sizing:border-box}
+</style>
+<script>
+setInterval(function(){
+ var p=document.getElementById('panneauEtranger');
+ if(p&&!document.getElementById('prixEuros')){
+  var d=document.createElement('div');d.id='prixEuros';
+  d.innerHTML='<h3>💶 Prix depuis l\'étranger</h3>'
+  +'<p>👑 VIP 4 jours : <b>5 €</b><br>👑 VIP 15 jours : <b>10 €</b><br>👑 VIP 1 mois : <b>15 €</b><br>🪙 100 pièces du jeu : <b>2 €</b></p>';
+  p.insertBefore(d,p.children[1]||null);
+ }
+},600);
+</script>
+<!-- FIN CORRECTION ETRANGER EUROS -->
+
+<!-- PRIX ETRANGER 5 EUROS -->
+<script>
+setInterval(function(){
+ var d=document.getElementById('prixEuros');
+ if(d&&d.dataset.simple!=='oui'){
+  d.dataset.simple='oui';
+  d.innerHTML='<h3>💶 Prix depuis l\'étranger</h3><p>👑 VIP Étranger : <b>5 €</b><br>🪙 100 pièces du jeu : <b>2 €</b></p>';
+ }
+},500);
+</script>
+<!-- FIN PRIX ETRANGER 5 EUROS -->
+/body></html>
