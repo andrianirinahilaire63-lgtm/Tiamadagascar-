@@ -955,4 +955,33 @@ setInterval(function(){
 },500);
 </script>
 <!-- FIN PRIX ETRANGER 5 EUROS -->
-/body></html>
+<!-- BOUTON RETOUR SITE -->
+<style>
+#btnRetourSite{position:fixed;left:12px;top:12px;z-index:9998;width:auto!important;background:#111;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+</style>
+<script>
+(function(){
+ function retour(){
+  var jeu=document.getElementById('espaceJeu');
+  if(jeu&&jeu.style.display==='block'){jeu.style.display='none';return;}
+  var p=document.getElementById('panneauEtranger');
+  if(p&&p.style.display!=='none'){p.style.display='none';return;}
+  var nav=document.querySelectorAll('button,a');
+  for(var i=0;i<nav.length;i++){
+   if((nav[i].textContent||'').indexOf('Découvrir')>=0){nav[i].click();return;}
+  }
+  window.scrollTo(0,0);
+ }
+ window.retourSite=retour;
+ var b=document.createElement('button');b.id='btnRetourSite';b.type='button';b.textContent='⬅ Retour';
+ b.onclick=retour;
+ document.body.appendChild(b);
+ history.pushState({site:true},'',location.href);
+ window.addEventListener('popstate',function(){
+  history.pushState({site:true},'',location.href);
+  retour();
+ });
+})();
+</script>
+<!-- FIN BOUTON RETOUR SITE -->
+body></html>
