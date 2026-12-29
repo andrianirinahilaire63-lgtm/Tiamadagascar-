@@ -1050,4 +1050,23 @@ function creerLienParrain(){
     '<a href="https://wa.me/?text='+encodeURIComponent(texte)+'" target="_blank" style="display:block;margin-top:10px;padding:12px;border-radius:10px;background:#25D366;color:white;font-weight:bold;text-decoration:none">Partager sur WhatsApp</a>'+
     '<a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(lien)+'" target="_blank" style="display:block;margin-top:10px;padding:12px;border-radius:10px;background:#1877F2;color:white;font-weight:bold;text-decoration:none">Partager sur Facebook</a>';
 }
+</script><!-- ENLEVER BLOCAGE VIP MESSAGES van.H -->
+<script>
+function debloquerMessages(){
+  document.querySelectorAll('div,p,span,button').forEach(function(el){
+    if(el.textContent && el.textContent.includes('Limite gratuite atteinte')){
+      el.style.display = 'none';
+    }
+    if(el.textContent && el.textContent.trim() === 'Passer VIP'){
+      el.style.display = 'none';
+    }
+  });
+  document.querySelectorAll('input,textarea').forEach(function(el){
+    el.disabled = false;
+    el.removeAttribute('disabled');
+    if(el.style.display === 'none') el.style.display = '';
+  });
+}
+setInterval(debloquerMessages, 500);
+debloquerMessages();
 </script></body></html>
