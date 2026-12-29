@@ -1113,4 +1113,22 @@ function placerInviterEnHaut(){
 }
 setInterval(placerInviterEnHaut, 500);
 placerInviterEnHaut();
+</script><!-- ENVOYER CODE PARRAIN A ADMIN van.H -->
+<script>
+function choisirRecompense(choix){
+  let parrainNom = localStorage.getItem('tiam_parrain') || 'Inconnu';
+  let code = 'PARRAIN-' + choix + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  let cadeau = choix === 'PIECE' ? '20 Pièces 🪙' : '2 jours de messages gratuits 💬';
+  localStorage.setItem('tiam_parrain_vu','1');
+  localStorage.setItem('tiam_mon_code_parrain', code);
+  let message = 'Bonjour Admin, je suis nouveau sur TiaMadagascar. J\'ai été parrainé par ' + parrainNom + '. Mon code : ' + code + '. Je choisis : ' + cadeau;
+  document.getElementById('modalChoix').innerHTML =
+    '<div style="background:white;width:90%;max-width:380px;border-radius:20px;padding:25px;text-align:center;font-family:sans-serif">'+
+    '<h2>✅ Tu as choisi :</h2><p style="font-size:18px"><b>'+cadeau+'</b></p>'+
+    '<p>Parrain : <b>'+parrainNom+'</b></p>'+
+    '<h3 style="background:#f1f1f1;padding:12px;border-radius:10px">'+code+'</h3>'+
+    '<p>Envoie ce message à l\'admin dans Messages pour activer ton cadeau. Donne aussi ce code à <b>'+parrainNom+'</b>, comme ça il réclame son cadeau aussi.</p>'+
+    '<button onclick="navigator.clipboard.writeText(\''+message+'\');alert(\'Message copié ! Colle-le dans Messages à l admin\')" style="width:100%;padding:14px;border:none;border-radius:10px;background:#ff2e63;color:white;font-weight:bold">📩 Copier le message pour l\'admin</button>'+
+    '<button onclick="document.getElementById(\'modalChoix\').style.display=\'none\'" style="margin-top:12px;background:none;border:none;color:#888">Fermer et découvrir</button></div>';
+}
 </script></body></html>
