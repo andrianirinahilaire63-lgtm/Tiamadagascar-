@@ -984,4 +984,70 @@ setInterval(function(){
 })();
 </script>
 <!-- FIN BOUTON RETOUR SITE -->
-body></html>
+<!-- PARRAINAGE TIAMADAGASCAR van.H - CHOIX RECOMPENSE -->
+<div id="btnParrain" style="position:fixed;bottom:85px;right:15px;z-index:9999;background:linear-gradient(135deg,#ff2e63,#ff7a18);color:white;padding:12px 16px;border-radius:30px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer;font-family:sans-serif">🎁 Inviter = Cadeau gratuit</div>
+
+<div id="modalParrain" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;align-items:center;justify-content:center;font-family:sans-serif">
+  <div style="background:white;width:90%;max-width:380px;border-radius:20px;padding:25px;text-align:center">
+    <h2 style="margin:0">🎁 Invite et gagne</h2>
+    <p>Ton ami choisit son cadeau, et toi aussi :</p>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;background:#fff3cd;padding:15px;border-radius:15px"><b>🪙 20 Pièces</b><br><small>pour jouer</small></div>
+      <div style="flex:1;background:#ffe0ec;padding:15px;border-radius:15px"><b>💬 2 Jours</b><br><small>messages gratuits</small></div>
+    </div>
+    <input id="pseudoParrain" placeholder="Ton prénom ou pseudo" style="width:100%;margin-top:15px;padding:12px;border-radius:10px;border:1px solid #ddd;box-sizing:border-box">
+    <button onclick="creerLienParrain()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:10px;background:#ff2e63;color:white;font-weight:bold">Créer mon lien</button>
+    <div id="resultatParrain" style="margin-top:15px"></div>
+    <button onclick="document.getElementById('modalParrain').style.display='none'" style="margin-top:15px;background:none;border:none;color:#888">Fermer</button>
+  </div>
+</div>
+
+<div id="modalChoix" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10001;align-items:center;justify-content:center;font-family:sans-serif">
+  <div style="background:white;width:90%;max-width:380px;border-radius:20px;padding:25px;text-align:center">
+    <h2>🎉 Bienvenue sur TiaMadagascar !</h2>
+    <p id="texteInvite"></p>
+    <p><b>Choisis ton cadeau :</b></p>
+    <button onclick="choisirRecompense('PIECE')" style="width:100%;padding:16px;border:none;border-radius:15px;background:#ffb703;font-weight:bold;font-size:16px">🪙 Je veux 20 Pièces</button>
+    <button onclick="choisirRecompense('MSG2J')" style="width:100%;margin-top:12px;padding:16px;border:none;border-radius:15px;background:#ff2e63;color:white;font-weight:bold;font-size:16px">💬 Je veux 2 jours de messages gratuits</button>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const parrain = params.get('parrain');
+if(parrain && !localStorage.getItem('tiam_parrain_vu')){
+  localStorage.setItem('tiam_parrain', parrain);
+  setTimeout(()=>{
+    document.getElementById('texteInvite').innerHTML = 'Tu as été invité par <b>'+parrain+'</b> ❤️';
+    document.getElementById('modalChoix').style.display='flex';
+  },1200);
+}
+function choisirRecompense(choix){
+  let code = 'PARRAIN-' + choix + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  let cadeau = choix === 'PIECE' ? '20 Pièces 🪙' : '2 jours de messages gratuits 💬';
+  localStorage.setItem('tiam_parrain_vu','1');
+  document.getElementById('modalChoix').innerHTML =
+    '<div style="background:white;width:90%;max-width:380px;border-radius:20px;padding:25px;text-align:center">'+
+    '<h2>✅ Tu as choisi :</h2><p style="font-size:18px"><b>'+cadeau+'</b></p>'+
+    '<p>Ton code :</p><h3 style="background:#f1f1f1;padding:12px;border-radius:10px">'+code+'</h3>'+
+    '<p>Parrain : <b>'+localStorage.getItem('tiam_parrain')+'</b><br>Envoie ce code à l\'admin dans Messages pour activer ton cadeau.</p>'+
+    '<button onclick="navigator.clipboard.writeText(\''+code+'\');alert(\'Code copié !\')" style="width:100%;padding:13px;border:none;border-radius:10px;background:#111;color:white;font-weight:bold">📋 Copier mon code</button>'+
+    '<button onclick="document.getElementById(\'modalChoix\').style.display=\'none\'" style="margin-top:12px;background:none;border:none;color:#888">Fermer et découvrir</button></div>';
+}
+document.getElementById('btnParrain').onclick = ()=>{
+  document.getElementById('modalParrain').style.display='flex';
+  document.getElementById('pseudoParrain').value = localStorage.getItem('tiam_mon_pseudo') || '';
+};
+function creerLienParrain(){
+  let pseudo = document.getElementById('pseudoParrain').value.trim().replace(/\s+/g,'');
+  if(!pseudo){ alert('Mets ton prénom d\'abord'); return; }
+  localStorage.setItem('tiam_mon_pseudo', pseudo);
+  let lien = 'https://tiamadagascar.vercel.app/?parrain=' + encodeURIComponent(pseudo);
+  let texte = '❤️ Rejoins-moi sur TiaMadagascar, rencontres 100% Gasy ! Avec mon lien tu choisis ton cadeau : 20 pièces 🪙 OU 2 jours de messages gratuits 💬 ' + lien;
+  document.getElementById('resultatParrain').innerHTML =
+    '<input value="'+lien+'" readonly style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;box-sizing:border-box;text-align:center">'+
+    '<button onclick="navigator.clipboard.writeText(\''+lien+'\');alert(\'Lien copié !\')" style="width:100%;margin-top:10px;padding:12px;border:none;border-radius:10px;background:#111;color:white;font-weight:bold">📋 Copier mon lien</button>'+
+    '<a href="https://wa.me/?text='+encodeURIComponent(texte)+'" target="_blank" style="display:block;margin-top:10px;padding:12px;border-radius:10px;background:#25D366;color:white;font-weight:bold;text-decoration:none">Partager sur WhatsApp</a>'+
+    '<a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(lien)+'" target="_blank" style="display:block;margin-top:10px;padding:12px;border-radius:10px;background:#1877F2;color:white;font-weight:bold;text-decoration:none">Partager sur Facebook</a>';
+}
+</script></body></html>
