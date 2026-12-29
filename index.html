@@ -1102,4 +1102,15 @@ function ajouterBoutonDefi(){
 }
 setInterval(ajouterBoutonDefi, 700);
 ajouterBoutonDefi();
+</script><!-- BOUTON INVITER EN HAUT EN ROND van.H -->
+<script>
+function placerInviterEnHaut(){
+  let b = document.getElementById('btnParrain');
+  if(!b) return;
+  b.textContent = '🎁';
+  b.title = 'Inviter = Cadeau gratuit';
+  b.style.cssText = 'position:fixed;top:72px;right:10px;z-index:9999;background:linear-gradient(135deg,#ff2e63,#ff7a18);color:white;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
+}
+setInterval(placerInviterEnHaut, 500);
+placerInviterEnHaut();
 </script></body></html>
