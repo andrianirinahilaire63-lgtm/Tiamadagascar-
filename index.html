@@ -1069,4 +1069,37 @@ function debloquerMessages(){
 }
 setInterval(debloquerMessages, 500);
 debloquerMessages();
+</script><!-- CLIQUER SCORE POUR BATTRE van.H -->
+<script>
+function ajouterBoutonDefi(){
+  document.querySelectorAll('div').forEach(function(el){
+    let txt = el.textContent || '';
+    if(txt.includes('Jeu de Match à 2') && txt.includes('Gagné en') && txt.length < 220 && !el.querySelector('.btn-battre-score')){
+      let m = txt.match(/Gagné en\s+(\d+)\s+coups/);
+      if(!m) return;
+      let score = m[1];
+      let btn = document.createElement('button');
+      btn.className = 'btn-battre-score';
+      btn.textContent = '🎮 À mon tour - Battre ' + score + ' coups';
+      btn.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#00c9a7,#00a8e8);color:white;font-weight:bold;font-size:15px;cursor:pointer';
+      btn.onclick = function(e){
+        e.stopPropagation();
+        localStorage.setItem('tiam_defi_score', score);
+        alert('🎯 Défi accepté !\nTu dois gagner en moins de ' + score + ' coups.\nÀ toi de jouer !');
+        let boutons = document.querySelectorAll('button');
+        for(let b of boutons){
+          if(b.textContent.includes('Jeu') && !b.classList.contains('btn-battre-score')){
+            b.click();
+            break;
+          }
+        }
+      };
+      el.appendChild(btn);
+      el.style.cursor = 'pointer';
+      el.onclick = function(){ btn.click(); };
+    }
+  });
+}
+setInterval(ajouterBoutonDefi, 700);
+ajouterBoutonDefi();
 </script></body></html>
