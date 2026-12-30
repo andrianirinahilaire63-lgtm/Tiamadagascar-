@@ -1131,4 +1131,74 @@ function choisirRecompense(choix){
     '<button onclick="navigator.clipboard.writeText(\''+message+'\');alert(\'Message copié ! Colle-le dans Messages à l admin\')" style="width:100%;padding:14px;border:none;border-radius:10px;background:#ff2e63;color:white;font-weight:bold">📩 Copier le message pour l\'admin</button>'+
     '<button onclick="document.getElementById(\'modalChoix\').style.display=\'none\'" style="margin-top:12px;background:none;border:none;color:#888">Fermer et découvrir</button></div>';
 }
+</script><script>
+// === NOM AUTOMATIQUE DANS LE JEU DE MATCH ===
+(function(){
+  let partenaireActuel = localStorage.getItem('tia_partenaire_jeu') || '';
+
+  function recupererNomDiscussion(){
+    // Cherche le nom affiché en haut de la discussion, avant "VIP"
+    let textePage = document.body.innerText || '';
+    let lignes = textePage.split('\n').map(l => l.trim()).filter(Boolean);
+    
+    for(let i=0; i<lignes.length; i++){
+      if(lignes[i].includes('VIP') && lignes[i].includes('jours')){
+        // Le nom est souvent juste avant ou sur la même ligne
+        let ligne = lignes[i].replace(/👑.*VIP.*jours/g,'').trim();
+        if(ligne.length > 2 && ligne !== 'Retour'){
+          return ligne.replace('← Retour','').trim();
+        }
+        if(i > 0 && lignes[i-1] !== 'Retour'){
+          return lignes[i-1].replace('← Retour','').trim();
+        }
+      }
+    }
+    return '';
+  }
+
+  function remplirChampJeu(){
+    // Trouve le champ "Ex : Voary"
+    let inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+      if(input.placeholder && input.placeholder.includes('Voary')){
+        if(partenaireActuel && input.value !== partenaireActuel){
+          input.value = partenaireActuel;
+          input.dispatchEvent(new Event('input', {bubbles:true}));
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+        // Change le texte au-dessus pour montrer que c'est automatique
+        input.placeholder = partenaireActuel || 'Ex : Voary';
+      }
+    });
+  }
+
+  // Quand on clique sur un bouton Jeu, on enregistre le nom de la discussion
+  document.addEventListener('click', function(e){
+    let btn = e.target.closest('button, a, div');
+    if(!btn) return;
+    let txt = btn.innerText || '';
+    
+    if(txt.includes('Jeu') || txt.includes('À mon tour')){
+      let nom = recupererNomDiscussion();
+      if(nom){
+        partenaireActuel = nom;
+        localStorage.setItem('tia_partenaire_jeu', nom);
+      }
+      // On remplit après l'ouverture du jeu
+      setTimeout(remplirChampJeu, 300);
+      setTimeout(remplirChampJeu, 800);
+      setTimeout(remplirChampJeu, 1500);
+    }
+  }, true);
+
+  // Surveillance permanente : dès que le jeu s'affiche, on remplit
+  setInterval(function(){
+    let nom = recupererNomDiscussion();
+    if(nom && nom !== partenaireActuel){
+      partenaireActuel = nom;
+      localStorage.setItem('tia_partenaire_jeu', nom);
+    }
+    remplirChampJeu();
+  }, 1000);
+})();
 </script></body></html>
