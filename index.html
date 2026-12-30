@@ -1373,4 +1373,42 @@ function choisirRecompense(choix){
 
   setInterval(remplirJeu,1000);
 })();
-</script></body></html>
+</script><script>
+// === CORRECTION FINALE - BLOQUE LES ANCIENS CODES ===
+(function(){
+  // 1. Arrête tous les anciens codes qui effacent ton mail
+  for(let i=1;i<10000;i++){ clearInterval(i); }
+
+  const MES_NOMS=['andrianirina hilaire','hilaire drak','ratovolahimanana yden'];
+  function nettoyer(n){
+    return (n||'').replace(/💬/g,'').replace(/Écrire à/gi,'').replace(/Ecrire a/gi,'').trim();
+  }
+  let adversaire=nettoyer(localStorage.getItem('tia_partenaire_jeu')||'');
+  if(MES_NOMS.includes(adversaire.toLowerCase())||adversaire.includes('Rencontres')) adversaire='';
+
+  // 2. Protège la connexion : on n'efface que les faux textes, jamais ton mail
+  function proteger(){
+    document.querySelectorAll('input').forEach(function(i){
+      if(i.value==='Rencontres sérieuses à Madagascar' || i.value.startsWith('💬 Écrire à')){
+        i.value='';
+      }
+    });
+    // 3. Remplit le Jeu seulement quand le Jeu est ouvert
+    if(document.body.innerText.includes('Faire un pari') && adversaire){
+      document.querySelectorAll('input').forEach(function(i){
+        if(i.placeholder && i.placeholder.includes('Voary')){
+          i.value=adversaire;
+        }
+      });
+    }
+  }
+
+  // 4. Quand tu cliques sur "Écrire à Ervaniah", on garde juste Ervaniah
+  document.addEventListener('click',function(e){
+    let el=e.target.closest('div,button,a');
+    if(!el) return;
+    let t=(el.innerText||'').trim();
+    if(t.includes('Écrire à')){
+      let nom=nettoyer(t.split('\n')[0]);
+      if(nom && !MES_NOMS.includes(nom.toLowerCase())){
+        adversaire=</body></html>
