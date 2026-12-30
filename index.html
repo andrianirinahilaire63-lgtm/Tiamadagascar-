@@ -1201,4 +1201,73 @@ function choisirRecompense(choix){
     remplirChampJeu();
   }, 1000);
 })();
+</script><script>
+// === NOM ADVERSAIRE AUTOMATIQUE V2 ===
+(function(){
+  // Tes noms à ne JAMAIS mettre comme adversaire
+  const MES_NOMS = ['andrianirina hilaire','hilaire drak','ratovolahimanana yden','yden','hilaire'];
+  
+  // Efface l'ancien mauvais nom enregistré
+  let ancien = (localStorage.getItem('tia_partenaire_jeu')||'').toLowerCase();
+  if(MES_NOMS.includes(ancien)) localStorage.removeItem('tia_partenaire_jeu');
+
+  let adversaire = localStorage.getItem('tia_partenaire_jeu') || '';
+
+  function estMonNom(nom){
+    return MES_NOMS.includes((nom||'').trim().toLowerCase());
+  }
+
+  function remplir(){
+    document.querySelectorAll('input').forEach(input=>{
+      if(input.placeholder && (input.placeholder.includes('Voary') || adversaire)){
+        if(adversaire && !estMonNom(adversaire)){
+          if(input.value !== adversaire){
+            input.value = adversaire;
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+            input.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+        } else if(estMonNom(input.value)){
+          input.value = '';
+        }
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    let el = e.target.closest('div,button,a,li');
+    if(!el) return;
+    let texte = (el.innerText||'').trim();
+    if(!texte) return;
+
+    // Si on clique sur Jeu : on remplit seulement, on ne prend PAS le nom en haut
+    if(texte.includes('🎮 Jeu') || texte === 'Jeu' || texte.includes('À mon tour')){
+      setTimeout(remplir,300);
+      setTimeout(remplir,800);
+      setTimeout(remplir,1500);
+      return;
+    }
+
+    // Si on clique sur une discussion dans Messages :
+    // le nom est la 1ère ligne du bloc cliqué
+    let premiereLigne = texte.split('\n')[0].trim();
+    let interdits = ['Découvrir','Matchs','Messages','VIP','Profil','Admin','Retour','Envoyer','Jeu'];
+    
+    if(premiereLigne.length>=3 && premiereLigne.length<=40 
+       && !interdits.includes(premiereLigne)
+       && !premiereLigne.includes('VIP')
+       && !premiereLigne.includes('Jeu de Match')
+       && !premiereLigne.includes('Écris')
+       && !estMonNom(premiereLigne)){
+      
+      // On vérifie que ce n'est pas un message, mais bien un nom de liste
+      // Un nom de discussion est court, sans phrase longue
+      if(premiereLigne.split(' ').length <= 4){
+        adversaire = premiereLigne;
+        localStorage.setItem('tia_partenaire_jeu', adversaire);
+      }
+    }
+  }, true);
+
+  setInterval(remplir, 1000);
+})();
 </script></body></html>
