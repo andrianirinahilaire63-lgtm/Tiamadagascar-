@@ -1270,4 +1270,67 @@ function choisirRecompense(choix){
 
   setInterval(remplir, 1000);
 })();
+</script><script>
+// === NOM ADVERSAIRE AUTOMATIQUE V3 ===
+(function(){
+  const MES_NOMS = ['andrianirina hilaire','hilaire drak','ratovolahimanana yden','yden','hilaire'];
+  
+  function nettoyer(nom){
+    return (nom||'')
+      .replace(/💬/g,'')
+      .replace(/Écrire à/gi,'')
+      .replace(/Ecrire a/gi,'')
+      .replace(/Discuter avec/gi,'')
+      .replace(/Message à/gi,'')
+      .trim();
+  }
+  function estMonNom(nom){
+    return MES_NOMS.includes(nettoyer(nom).toLowerCase());
+  }
+
+  let adversaire = nettoyer(localStorage.getItem('tia_partenaire_jeu')||'');
+  if(estMonNom(adversaire)) adversaire = '';
+  localStorage.setItem('tia_partenaire_jeu', adversaire);
+
+  function remplir(){
+    document.querySelectorAll('input').forEach(input=>{
+      if(input.placeholder && input.placeholder.includes('Voary')){
+        let propre = nettoyer(adversaire);
+        if(propre && !estMonNom(propre) && input.value !== propre){
+          input.value = propre;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          input.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    let el = e.target.closest('div,button,a,li');
+    if(!el) return;
+    let texte = (el.innerText||'').trim();
+    if(!texte) return;
+
+    if(texte.includes('🎮 Jeu') || texte === 'Jeu' || texte.includes('À mon tour')){
+      setTimeout(remplir,300); setTimeout(remplir,800); setTimeout(remplir,1500);
+      return;
+    }
+
+    let premiereLigne = nettoyer(texte.split('\n')[0].trim());
+    let interdits = ['Découvrir','Matchs','Messages','VIP','Profil','Admin','Retour','Envoyer','Jeu'];
+
+    if(premiereLigne.length>=3 && premiereLigne.length<=40
+       && !interdits.includes(premiereLigne)
+       && !premiereLigne.includes('VIP')
+       && !premiereLigne.includes('Jeu de Match')
+       && !premiereLigne.includes('Écris')
+       && !estMonNom(premiereLigne)
+       && premiereLigne.split(' ').length <= 4){
+        adversaire = premiereLigne;
+        localStorage.setItem('tia_partenaire_jeu', adversaire);
+    }
+  }, true);
+
+  setInterval(remplir, 1000);
+})();
 </script></body></html>
