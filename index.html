@@ -1411,4 +1411,24 @@ function choisirRecompense(choix){
     if(t.includes('Écrire à')){
       let nom=nettoyer(t.split('\n')[0]);
       if(nom && !MES_NOMS.includes(nom.toLowerCase())){
-        adversaire=</body></html>
+        adversaire=<script>
+// === VERROU CONNEXION ===
+(function(){
+  const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  Object.defineProperty(HTMLInputElement.prototype,'value',{
+    get:function(){ return desc.get.call(this); },
+    set:function(v){
+      let ph = this.placeholder || '';
+      let estConnexion = ph.includes('Numéro') || ph.includes('Mot de passe') || ph.includes('e-mai');
+      let actuel = desc.get.call(this);
+      // Interdit d'effacer ou de remplacer ton mail/mot de passe par un faux texte
+      if(estConnexion && actuel && (v==='' || v==='Rencontres sérieuses à Madagascar' || String(v).startsWith('💬'))){
+        return; // on bloque
+      }
+      desc.set.call(this,v);
+    }
+  });
+  // Arrête aussi les anciens minuteurs
+  for(let i=1;i<10000;i++){ clearInterval(i); }
+})();
+</script></body></html>
