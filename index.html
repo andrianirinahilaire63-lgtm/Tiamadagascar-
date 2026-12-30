@@ -1153,4 +1153,31 @@ document.addEventListener('click',function(e){
     },600);
   }
 },true);
+</script><script>
+// NOM AUTOMATIQUE JEU - CORRECTIF
+document.addEventListener('click',function(e){
+  var el=e.target;
+  for(var k=0;k<6 && el;k++){
+    var t=el.innerText||'';
+    var m=t.match(/Écrire à\s+([A-Za-zÀ-ÿ' -]+)/);
+    if(m && m[1]){
+      var nom=m[1].trim().split('\n')[0].trim();
+      if(nom && nom.length<40) localStorage.setItem('tia_adversaire',nom);
+      break;
+    }
+    el=el.parentElement;
+  }
+  var txt=(e.target.innerText||'');
+  if(txt.indexOf('Jeu')!==-1 || (e.target.closest && e.target.closest('button') && e.target.closest('button').innerText.indexOf('Jeu')!==-1)){
+    [300,800,1500].forEach(function(d){
+      setTimeout(function(){
+        if(document.body.innerText.indexOf('Faire un pari')===-1) return;
+        var nom=localStorage.getItem('tia_adversaire')||'';
+        document.querySelectorAll('input').forEach(function(i){
+          if(i.placeholder && i.placeholder.indexOf('Voary')!==-1 && nom) i.value=nom;
+        });
+      },d);
+    });
+  }
+},true);
 </script></body></html>
