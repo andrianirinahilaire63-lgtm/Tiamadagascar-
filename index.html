@@ -1333,4 +1333,44 @@ function choisirRecompense(choix){
 
   setInterval(remplir, 1000);
 })();
+</script><script>
+// === NOM ADVERSAIRE V4 - NE TOUCHE QUE LE JEU ===
+(function(){
+  const MES_NOMS=['andrianirina hilaire','hilaire drak','ratovolahimanana yden'];
+  function nettoyer(n){return (n||'').replace(/💬/g,'').replace(/Écrire à/gi,'').trim();}
+  let adversaire=nettoyer(localStorage.getItem('tia_partenaire_jeu')||'');
+  if(MES_NOMS.includes(adversaire.toLowerCase())||adversaire.includes('Rencontres')) adversaire='';
+
+  function nettoyerConnexion(){
+    document.querySelectorAll('input').forEach(i=>{
+      if(i.value==='Rencontres sérieuses à Madagascar' || i.value.startsWith('Écrire à')){
+        i.value='';
+      }
+    });
+  }
+
+  function remplirJeu(){
+    nettoyerConnexion();
+    // On ne remplit QUE si on voit "Faire un pari" sur la page
+    if(!document.body.innerText.includes('Faire un pari')) return;
+    document.querySelectorAll('input').forEach(i=>{
+      if(i.placeholder && i.placeholder.includes('Voary') && adversaire){
+        i.value=adversaire;
+      }
+    });
+  }
+
+  document.addEventListener('click',function(e){
+    let el=e.target.closest('div,button,a');
+    if(!el) return;
+    let t=(el.innerText||'').trim();
+    if(t.startsWith('💬') && t.includes('Écrire à')){
+      adversaire=nettoyer(t.split('\n')[0]);
+      localStorage.setItem('tia_partenaire_jeu',adversaire);
+    }
+    setTimeout(remplirJeu,500);
+  },true);
+
+  setInterval(remplirJeu,1000);
+})();
 </script></body></html>
